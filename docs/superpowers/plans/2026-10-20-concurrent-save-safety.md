@@ -6,7 +6,7 @@
 
 **Architecture:** Five independent fixes in the data layer and the entry screen. (1) a SQL Server application lock serialises each background worker across instances; (2) the four publishing-status columns move from `Documents` to an owned 1:1 table so the worker never bumps `Documents.RowVersion`; (3) the cataloguer's save and the worker's write-back both lock the `Documents` row first, so an edit made during a push is always re-queued; (4) a filtered unique index on a path hash makes the database refuse a second active claim on a scan; (5) a per-screen gate runs the entry screen's database operations one at a time.
 
-**Tech Stack:** .NET 10 / C# 14, EF Core 10 (SQL Server), Blazor Server + DevExpress, xUnit v3 on Microsoft.Testing.Platform, Testcontainers SQL Server, NSubstitute, FakeTimeProvider.
+**Tech Stack:** .NET 10 / C# 14, EF Core 10 (SQL Server), Blazor Server + MudBlazor, xUnit v3 on Microsoft.Testing.Platform, Testcontainers SQL Server, NSubstitute, FakeTimeProvider.
 
 **Spec:** `docs/superpowers/specs/2026-10-20-concurrent-save-safety-design.md`
 

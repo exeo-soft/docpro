@@ -302,7 +302,7 @@ cursor is per project because `ReconciliationRuns` is project-scoped.
 
 ### 6.1 Global: `/admin/projects`
 
-DxGrid with Name, Slug, Status, Members count, Documents count and a setup checklist
+MudTable with Name, Slug, Status, Members count, Documents count and a setup checklist
 (Storage ✓/✗, Omeka ✓/off, Schema imported ✓/✗).
 
 - **New project** popup: Name, Slug. Slug is pre-filled by Greek→Latin transliteration of the name
@@ -320,7 +320,7 @@ DxGrid with Name, Slug, Status, Members count, Documents count and a setup check
 
 ### 6.2 Global: `/admin/users`
 
-The Cataloguer edit popup gains a "Projects" DxTagBox writing the same `ProjectMembers` rows.
+The Cataloguer edit popup gains a "Projects" multi-select MudSelect writing the same `ProjectMembers` rows.
 Administrators show "All projects" instead.
 
 ### 6.3 Per project: `/p/{slug}/admin/*`

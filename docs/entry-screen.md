@@ -190,37 +190,24 @@ global query filter `!IsDeleted` του τεκμηρίου (το `DocumentFile` 
 
 Έξι ελληνικές λεζάντες στη σειρά έπιαναν όλο το πλάτος, οπότε η λεζάντα μετακόμισε
 στο tooltip (`title`) και στο `aria-label` — ένα κουμπί χωρίς κείμενο δεν έχει άλλον τρόπο να
-πει το όνομά του σε screen reader. Τα εικονίδια είναι από τη **DevExpress Icon Library**
-(πακέτο `DevExpress.Images.Blazor`, `IconStatic.*` στο `IconUrl`).
+πει το όνομά του σε screen reader. Τα κουμπιά είναι `MudIconButton` με εικονίδια Material
+(`Icons.Material.Outlined.*`) από το **MudBlazor**.
 
-**Χωρίς φόντο:** `RenderStyleMode="ButtonRenderStyleMode.Text"` — έξι γεμάτα κουτιά στη σειρά
+**Χωρίς φόντο:** flat `MudIconButton` — έξι γεμάτα κουτιά στη σειρά
 διαβάζονται σαν έξι προειδοποιήσεις· εδώ το γλυφό είναι όλο το κουμπί. Τα hover/focus states
-τα ζωγραφίζει το DevExpress μόνο του.
+τα χειρίζεται το MudBlazor.
 
-Το εικονίδιο λέει *ποια* ενέργεια, η απόχρωση λέει *τι γίνεται μετά*: **monochrome** μένει
-στην ίδια εγγραφή, **multicolor** ανοίγει και καινούρια.
+Το εικονίδιο λέει *ποια* ενέργεια, η απόχρωση λέει *τι γίνεται μετά*: `Color.Primary` μένει
+στην ίδια εγγραφή, `Color.Secondary` ανοίγει και καινούρια.
 
-> Το `SizeNN` στο `IconStatic` διαλέγει **μόνο ποιο artwork κατεβαίνει**, όχι το μέγεθος
-> απόδοσης: το DevExpress ζωγραφίζει κάθε εικονίδιο στο `--dxbl-image-width`, που εξ ορισμού
-> είναι `1rem`. Γι' αυτό το μέγεθος ορίζεται στο CSS (`1.75rem` και για τα έξι μαζί, ώστε η
-> γραμμή να μένει ίσια) — αλλιώς όλα βγαίνουν 16px ό,τι κι αν ζητήσεις.
-
-| Ενέργεια (tooltip) | `IconStatic` |
-|---|---|
-| Αντιγραφή πεδίων | `DocumentCopy.Fluent.Regular.Monochrome.Size24` |
-| Επικόλληση πεδίων | `ClipboardPaste.Fluent.Regular.Monochrome.Size24` |
-| Αποθήκευση | `Save.Fluent.Regular.Monochrome.Size24` |
-| Δημοσίευση | `Earth.Fluent.Regular.Monochrome.Size24` |
-| Αποθήκευση & Νέο | `SavePageNew.Fluent.Light.Multicolor.Size32` |
-| Δημοσίευση & Νέο | `Earth.Fluent.Light.Multicolor.Size32` |
-
-Η βιβλιοθήκη δεν έχει υδρόγειο με «+» — όλα τα σχετικά γλυφά είναι τέσσερα (`earth`, `globe`,
-`book_globe`, `folder_open_globe`) και κανένα δεν κουβαλάει «add». Γι' αυτό η «Δημοσίευση & Νέο»
-παίρνει την ίδια υδρόγειο με τη «Δημοσίευση», στην απόχρωση της «Αποθήκευση & Νέο».
-
-> Το `DevExpress.Images.Blazor` δημοσιεύεται στο **nuget.org**, όχι στο feed της συνδρομής.
-> Το `NuGet.config` έχει γι' αυτό ρητή εξαίρεση με ακριβές id, ώστε ο κανόνας `DevExpress.* →
-> DevExpress feed` να μένει αλλιώς άθικτος.
+| Ενέργεια (tooltip) | `Icons.Material.Outlined` | Χρώμα |
+|---|---|---|
+| Αντιγραφή πεδίων | `ContentCopy` | `Color.Primary` |
+| Επικόλληση πεδίων | `ContentPaste` | `Color.Primary` |
+| Αποθήκευση | `Save` | `Color.Primary` |
+| Δημοσίευση | `Public` | `Color.Primary` |
+| Αποθήκευση & Νέο | `NoteAdd` | `Color.Secondary` |
+| Δημοσίευση & Νέο | `Publish` | `Color.Secondary` |
 
 **Αντιγραφή / Επικόλληση πεδίων**: η *Αντιγραφή* παίρνει τα πεδία όπως
 είναι στην οθόνη — συλλογή, υποσυλλογή, τύπο, ημερομηνίες, γλώσσα, όλα τα δυναμικά πεδία *και
@@ -243,16 +230,16 @@ DocumentEntryPage.razor
 │  │  └─ ViewerCanvas        flex:1· zoom / pan / rotate · <img> ή <iframe> για pdf
 │  │     └─ ViewerControls   πλωτό overlay, auto-fade
 │  ├─ FormToolbar            πάνω δεξιά· επικεφαλίδα + έξι flat εικονίδια ενεργειών
-│  │  └─ ValidationIcon      κόκκινο, μόνο όταν λείπει κάτι· hover → DxFlyout με τη
+│  │  └─ ValidationIcon      κόκκινο, μόνο όταν λείπει κάτι· hover → MudPopover με τη
 │  │                         λίστα, κλικ → πρώτο κενό πεδίο
 │  ├─ BasicFieldsGrid        ενιαίο πλέγμα 4 στηλών· σειρά/πλάτος/ορατότητα από
 │  │                         /admin/fields (IBasicFieldLayoutService)
 │  └─ DynamicForm
 │     ├─ FieldGroup*         ένα ανά GroupName
-│     │  └─ DynamicField*    switch στο FieldType → DevExpress editor
+│     │  └─ DynamicField*    switch στο FieldType → MudBlazor editor
 │     └─ DeprecatedGroup     read-only· από την ένωση template + JSON (PLAN §5.1)
 ├─ DuplicateHint             inline κάτω από τον Τίτλο
-└─ StorageFilePicker         DxPopup· ο μόνος τρόπος εισαγωγής· οδηγείται από
+└─ StorageFilePicker         MudDialog· ο μόνος τρόπος εισαγωγής· οδηγείται από
                              StorageCapabilities.CanBrowse του provider
 ```
 
@@ -279,11 +266,11 @@ DocumentEntryPage.razor
 Τύπος) και δυναμικά (`FieldDefinition.IsRequired`) με τον ίδιο τρόπο, ώστε σε πρότυπο 30
 πεδίων να φαίνεται με μια ματιά τι χρειάζεται.
 
-Η **σύνοψη** είναι **ένα κόκκινο εικονίδιο σφάλματος** (`ExclamationMarkCircle`, Fluent Filled
-24) στη γραμμή των ενεργειών, πάνω δεξιά. Δεν υπάρχει καθόλου όταν δεν λείπει τίποτα, και
+Η **σύνοψη** είναι **ένα κόκκινο εικονίδιο σφάλματος** (`Icons.Material.Filled.Error` σε
+`MudIconButton`, `Color.Error`) στη γραμμή των ενεργειών, πάνω δεξιά. Δεν υπάρχει καθόλου όταν δεν λείπει τίποτα, και
 εξαφανίζεται μόλις συμπληρωθεί το τελευταίο πεδίο — καμία μόνιμη κορδέλα που τρώει ύψος.
 
-- **Hover** πάνω του ανοίγει `DxFlyout` (πλάτος `28rem`, ώστε μια ετικέτα πεδίου να χωράει σε
+- **Hover** πάνω του ανοίγει `MudPopover` (πλάτος `28rem`, ώστε μια ετικέτα πεδίου να χωράει σε
   μία γραμμή) με τη λίστα των πεδίων που λείπουν
 - **Κλικ** κάνει scroll στο πρώτο πεδίο που λείπει (`#entry-title-field`, `#field-<key>`) και
   βάζει τον δρομέα μέσα του — γιατί σε popup που κλείνει μόλις φύγει ο δείκτης δεν μπορείς να
@@ -307,20 +294,19 @@ DocumentEntryPage.razor
 > και σκόπιμα το αφήνει ως έχει. Αυτό ήταν και το bug όπου οι σαρώσεις της προηγούμενης
 > εγγραφής έμεναν στην οθόνη.
 
-> Το DevExpress Blazor δεν έχει component «validation summary»· η τεκμηρίωσή του παραπέμπει
-> στο `EditForm` + `ValidationSummary` του Blazor. Η οθόνη δεν χρησιμοποιεί `EditForm` (τα
-> editors είναι συρμένα χειροκίνητα με autosave και δυναμικό σχήμα πεδίων), οπότε η σύνοψη
-> είναι δική μας — με συνδέσμους στα πεδία, που το `ValidationSummary` δεν κάνει.
+> Η οθόνη δεν χρησιμοποιεί `EditForm` + `ValidationSummary` του Blazor (τα editors είναι
+> δεμένα χειροκίνητα με autosave και δυναμικό σχήμα πεδίων), οπότε η σύνοψη είναι δική μας —
+> με άμεση εστίαση στο πρώτο κενό πεδίο, που το `ValidationSummary` δεν κάνει.
 
 Ο server ελέγχει ξανά τα υποχρεωτικά δυναμικά πεδία στο `DocumentService.PublishAsync` — η
 σύνοψη είναι για να το μάθει ο χρήστης έγκαιρα, όχι υποκατάστατο του ελέγχου.
 
 ### 5.2 Ειδοποιήσεις (toast)
 
-`DxToastProvider` — τοποθετημένο μέσα στη σελίδα καταχώρησης και όχι στο `MainLayout`, επειδή
-το layout αποδίδεται στατικά (το `Routes.razor` δεν έχει render mode) ενώ τα toast θέλουν
-διαδραστικότητα. Ρυθμισμένο ως **snackbar**: κάτω-κέντρο, `DisplayTime` 4 δευτερόλεπτα,
-`FreezeOnClick` για τα λίγα μεγάλα μηνύματα.
+`MudSnackbarProvider` (μέσω `<MudPageProviders />` και `ISnackbar`) — τοποθετημένο μέσα στη
+σελίδα καταχώρησης και όχι στο `MainLayout`, επειδή το layout αποδίδεται στατικά (το
+`Routes.razor` δεν έχει render mode) ενώ τα snackbars θέλουν διαδραστικότητα. Ρυθμισμένο ως
+**snackbar**: κάτω-κέντρο, 4 δευτερόλεπτα.
 
 | Ενέργεια | Toast |
 |---|---|

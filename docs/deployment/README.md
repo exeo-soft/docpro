@@ -1,6 +1,6 @@
 # Deployment σε Linux (side-by-side με Omeka S)
 
-Το DocPro Linux είναι πλήρως open-source (.NET 10, MudBlazor, PostgreSQL) χωρίς εξαρτήσεις από Windows, IIS, SQL Server, DevExpress ή Azure Key Vault.
+Το DocPro Linux είναι πλήρως open-source (.NET 10, MudBlazor, PostgreSQL) χωρίς εξαρτήσεις από Windows, IIS, SQL Server ή Azure Key Vault.
 
 ## Τρόποι εκτέλεσης
 

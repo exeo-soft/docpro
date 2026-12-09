@@ -6,7 +6,7 @@
 
 **Architecture:** Every project-scoped table gets a shadow `ProjectId` column, a named EF Core query filter `"Project"` bound to `DocProDbContext.CurrentProjectId`, and composite foreign keys `(XId, ProjectId)` so SQL Server itself rejects cross-project references. A scoped `IProjectContext` carries the current project; a scoped context factory copies it into every `DocProDbContext`. Pages under `/p/{slug}/…` inherit `ProjectPageBase`, which checks access and sets the context before the page loads; workers loop over active projects with one DI scope each.
 
-**Tech Stack:** .NET 10 / C# 14, ASP.NET Core Blazor (per-page InteractiveServer, no prerender), EF Core 10 (SQL Server, named query filters), ASP.NET Core Identity, DevExpress Blazor, xUnit v3 on Microsoft.Testing.Platform, Testcontainers SQL Server, NSubstitute.
+**Tech Stack:** .NET 10 / C# 14, ASP.NET Core Blazor (per-page InteractiveServer, no prerender), EF Core 10 (SQL Server, named query filters), ASP.NET Core Identity, MudBlazor, xUnit v3 on Microsoft.Testing.Platform, Testcontainers SQL Server, NSubstitute.
 
 **Spec:** `docs/superpowers/specs/2026-10-05-multi-project-design.md`
 
@@ -4509,9 +4509,11 @@ Create `src/DocPro.Web/Components/Pages/Admin/Projects.razor`:
 @inject NavigationManager NavigationManager
 @inject IStringLocalizer<Projects> L
 
+<MudPageProviders />
+
 <PageHeader Title="@L["Title"]" Description="@L["Intro"]">
     <Actions>
-        <DxButton IconUrl="@IconStatic.Add.Fluent.Regular.Monochrome.Size24" Text="@L["NewProject"]" RenderStyle="ButtonRenderStyle.Primary" Click="@(() => grid.StartEditNewRowAsync())" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="StartCreate">@L["NewProject"]</MudButton>
     </Actions>
 </PageHeader>
 
@@ -4525,119 +4527,119 @@ Create `src/DocPro.Web/Components/Pages/Admin/Projects.razor`:
     <div class="admin-alert admin-alert-success">@successMessage</div>
 }
 
-<DxGrid @ref="grid"
-        Data="rows"
-        KeyFieldName="@nameof(ProjectRow.Id)"
-        EditMode="GridEditMode.PopupEditForm"
-        EditFormButtonsVisible="false"
-        PopupEditFormHeaderText="@L["EditFormHeader"]"
-        PopupEditFormCssClass="admin-edit-popup"
-        EditModelSaving="OnEditModelSaving">
-    <Columns>
-        <DxGridCommandColumn Width="120px" NewButtonVisible="false" DeleteButtonVisible="false">
-            <CellDisplayTemplate Context="cellContext">
-                @{ var row = (ProjectRow)cellContext.DataItem; }
-                <GridAction Kind="GridActionKind.Open" Text="@L["Open"]" Href="@($"/p/{row.Slug}/documents")" />
-                <GridAction Kind="GridActionKind.Edit" Text="@L["Edit"]" Click="async () => await cellContext.Grid.StartEditDataItemAsync(row)" />
-                @if (row.IsActive)
-                {
-                    <GridAction Kind="GridActionKind.Disable" Text="@L["Deactivate"]" Click="() => StartDeactivate(row)" />
-                }
-                else
-                {
-                    <GridAction Kind="GridActionKind.Enable" Text="@L["Activate"]" Click="() => SetActiveAsync(row, true)" />
-                }
-            </CellDisplayTemplate>
-        </DxGridCommandColumn>
-        <DxGridDataColumn FieldName="@nameof(ProjectRow.Name)" Caption="@L["NameColumn"]" />
-        <DxGridDataColumn FieldName="@nameof(ProjectRow.Slug)" Caption="@L["SlugColumn"]" />
-        <DxGridDataColumn FieldName="@nameof(ProjectRow.IsActive)" Caption="@L["StatusColumn"]" Width="120px" TextAlignment="GridTextAlignment.Left">
-            <CellDisplayTemplate Context="cellContext">
-                @if (((ProjectRow)cellContext.DataItem).IsActive)
-                {
-                    <span class="app-badge app-badge-success">@L["StatusActive"]</span>
-                }
-                else
-                {
-                    <span class="app-badge app-badge-warning">@L["StatusInactive"]</span>
-                }
-            </CellDisplayTemplate>
-        </DxGridDataColumn>
-        <DxGridDataColumn FieldName="@nameof(ProjectRow.MemberCount)" Caption="@L["MembersColumn"]" Width="120px" />
-        <DxGridDataColumn FieldName="@nameof(ProjectRow.DocumentCount)" Caption="@L["DocumentsColumn"]" Width="110px" />
-        <DxGridDataColumn FieldName="@nameof(ProjectRow.StorageConfigured)" Caption="@L["SetupColumn"]" TextAlignment="GridTextAlignment.Left">
-            <CellDisplayTemplate Context="cellContext">
-                @{ var row = (ProjectRow)cellContext.DataItem; }
-                <span class="@(row.StorageConfigured ? "app-badge app-badge-success" : "app-badge app-badge-danger")">@L["SetupStorage"]</span>
-                <span class="@(row.PublishingEnabled ? "app-badge app-badge-success" : "app-badge")">@L["SetupOmeka"]</span>
-                @if (row.PublishingEnabled)
-                {
-                    <span class="@(row.SchemaImported ? "app-badge app-badge-success" : "app-badge app-badge-warning")">@L["SetupSchema"]</span>
-                }
-            </CellDisplayTemplate>
-        </DxGridDataColumn>
-    </Columns>
-    <EditFormTemplate Context="editFormContext">
-        @{
-            var model = (ProjectRow)editFormContext.EditModel;
-            var isNew = editFormContext.DataItem is null;
-        }
-        <DxFormLayout CssClass="admin-edit-form">
-            <DxFormLayoutItem Caption="@L["NameColumn"]" ColSpanMd="12">
-                <DxTextBox Text="@model.Name"
-                           TextChanged="@((string value) => OnNameChanged(model, value, isNew))"
-                           BindValueMode="BindValueMode.OnInput" />
-            </DxFormLayoutItem>
-            <DxFormLayoutItem Caption="@L["SlugColumn"]" ColSpanMd="12">
-                @* Fixed once created: links and bookmarks into the project must never break. *@
-                <DxTextBox Text="@model.Slug"
-                           TextChanged="@((string value) => { model.Slug = value; model.SlugEdited = true; })"
-                           ReadOnly="@(!isNew)" />
-                <small>@L["SlugHint"]</small>
-            </DxFormLayoutItem>
-            <DxFormLayoutItem Caption="@L["MembersColumn"]" ColSpanMd="12">
-                <DxTagBox Data="cataloguers"
-                          TData="UserOption"
-                          TValue="string"
-                          TextFieldName="@nameof(UserOption.Display)"
-                          ValueFieldName="@nameof(UserOption.Id)"
-                          @bind-Values="model.MemberIds" />
-            </DxFormLayoutItem>
-            <DxFormLayoutItem ColSpanMd="12">
-                <div class="admin-edit-form-buttons">
-                    <DxButton IconUrl="@IconStatic.CheckmarkCircle.Fluent.Regular.Monochrome.Size24" Text="@L["Save"]" RenderStyle="ButtonRenderStyle.Primary" Click="@(() => grid.SaveChangesAsync())" />
-                    <DxButton IconUrl="@IconStatic.Cancel.Fluent.Regular.Monochrome.Size24" Text="@L["Cancel"]" RenderStyle="ButtonRenderStyle.Secondary" Click="@(() => grid.CancelEditAsync())" />
-                </div>
-            </DxFormLayoutItem>
-        </DxFormLayout>
-    </EditFormTemplate>
-    <EmptyDataAreaTemplate>
+<MudTable Items="rows" Dense="true" Hover="true" Outlined="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh Style="width: 120px;"></MudTh>
+        <MudTh>@L["NameColumn"]</MudTh>
+        <MudTh>@L["SlugColumn"]</MudTh>
+        <MudTh Style="width: 120px;">@L["StatusColumn"]</MudTh>
+        <MudTh Style="width: 120px;">@L["MembersColumn"]</MudTh>
+        <MudTh Style="width: 110px;">@L["DocumentsColumn"]</MudTh>
+        <MudTh>@L["SetupColumn"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd Class="admin-table-actions">
+            <GridAction Kind="GridActionKind.Open" Text="@L["Open"]" Href="@($"/p/{context.Slug}/documents")" />
+            <GridAction Kind="GridActionKind.Edit" Text="@L["Edit"]" Click="() => StartEdit(context)" />
+            @if (context.IsActive)
+            {
+                <GridAction Kind="GridActionKind.Disable" Text="@L["Deactivate"]" Click="() => StartDeactivate(context)" />
+            }
+            else
+            {
+                <GridAction Kind="GridActionKind.Enable" Text="@L["Activate"]" Click="() => SetActiveAsync(context, true)" />
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["NameColumn"]">@context.Name</MudTd>
+        <MudTd DataLabel="@L["SlugColumn"]">@context.Slug</MudTd>
+        <MudTd DataLabel="@L["StatusColumn"]">
+            @if (context.IsActive)
+            {
+                <span class="app-badge app-badge-success">@L["StatusActive"]</span>
+            }
+            else
+            {
+                <span class="app-badge app-badge-warning">@L["StatusInactive"]</span>
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["MembersColumn"]">@context.MemberCount</MudTd>
+        <MudTd DataLabel="@L["DocumentsColumn"]">@context.DocumentCount</MudTd>
+        <MudTd DataLabel="@L["SetupColumn"]">
+            <span class="@(context.StorageConfigured ? "app-badge app-badge-success" : "app-badge app-badge-danger")">@L["SetupStorage"]</span>
+            <span class="@(context.PublishingEnabled ? "app-badge app-badge-success" : "app-badge")">@L["SetupOmeka"]</span>
+            @if (context.PublishingEnabled)
+            {
+                <span class="@(context.SchemaImported ? "app-badge app-badge-success" : "app-badge app-badge-warning")">@L["SetupSchema"]</span>
+            }
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>
         <GridEmptyState Loading="!loaded" Text="@L["Empty"]">
             <Actions>
-                <DxButton IconUrl="@IconStatic.Add.Fluent.Regular.Monochrome.Size24" Text="@L["NewProject"]" RenderStyle="ButtonRenderStyle.Primary" Click="@(() => grid.StartEditNewRowAsync())" />
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="StartCreate">@L["NewProject"]</MudButton>
             </Actions>
         </GridEmptyState>
-    </EmptyDataAreaTemplate>
-</DxGrid>
+    </NoRecordsContent>
+</MudTable>
 
-<DxPopup @bind-Visible="deactivateVisible"
-         HeaderText="@L["DeactivateHeader"]"
-         ShowFooter="true"
-         Width="32rem">
-    <BodyContentTemplate>
+<MudDialog @bind-Visible="editVisible" Options="DialogOptions">
+    <TitleContent>@L["EditFormHeader"]</TitleContent>
+    <DialogContent>
+        <div class="admin-edit-dialog-body">
+            <MudTextField T="string"
+                          Value="@editModel.Name"
+                          ValueChanged="OnNameChanged"
+                          Immediate="true"
+                          Label="@L["NameColumn"]"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+            @* Fixed once created: links and bookmarks into the project must never break. *@
+            <MudTextField T="string"
+                          Value="@editModel.Slug"
+                          ValueChanged="@((string value) => { editModel.Slug = value; editModel.SlugEdited = true; })"
+                          ReadOnly="@(!editIsNew)"
+                          Label="@L["SlugColumn"]"
+                          HelperText="@L["SlugHint"]"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+            <MudSelect T="string"
+                       MultiSelection="true"
+                       Label="@L["MembersColumn"]"
+                       SelectedValues="editModel.MemberIds"
+                       SelectedValuesChanged="@((IReadOnlyCollection<string> v) => editModel.MemberIds = v)"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense">
+                @foreach (var user in cataloguers)
+                {
+                    <MudSelectItem T="string" Value="@user.Id">@user.Display</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CheckCircle" OnClick="SaveEditAsync">@L["Save"]</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="@(() => editVisible = false)">@L["Cancel"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+<MudDialog @bind-Visible="deactivateVisible" Options="DialogOptions">
+    <TitleContent>@L["DeactivateHeader"]</TitleContent>
+    <DialogContent>
         @if (deactivating is not null)
         {
             <p>@string.Format(CultureInfo.CurrentCulture, L["DeactivatePrompt"], deactivating.Name)</p>
         }
-    </BodyContentTemplate>
-    <FooterContentTemplate>
-        <DxButton IconUrl="@IconStatic.Lock.Fluent.Regular.Monochrome.Size24" Text="@L["Deactivate"]" RenderStyle="ButtonRenderStyle.Danger" Click="ConfirmDeactivateAsync" />
-        <DxButton IconUrl="@IconStatic.Cancel.Fluent.Regular.Monochrome.Size24" Text="@L["Cancel"]" RenderStyle="ButtonRenderStyle.Secondary" Click="@(() => deactivateVisible = false)" />
-    </FooterContentTemplate>
-</DxPopup>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Lock" OnClick="ConfirmDeactivateAsync">@L["Deactivate"]</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="@(() => deactivateVisible = false)">@L["Cancel"]</MudButton>
+    </DialogActions>
+</MudDialog>
 
 @code {
-    /// <summary>Grid-facing, settable copy of <see cref="ProjectOverview"/> — DevExpress's edit form needs settable properties.</summary>
+    private static readonly DialogOptions DialogOptions = new() { MaxWidth = MaxWidth.Small, FullWidth = true };
+
+    /// <summary>Grid-facing, settable copy of <see cref="ProjectOverview"/> for the edit dialog.</summary>
     public sealed class ProjectRow
     {
         public int Id { get; set; }
@@ -4649,7 +4651,7 @@ Create `src/DocPro.Web/Components/Pages/Admin/Projects.razor`:
         public bool StorageConfigured { get; set; }
         public bool PublishingEnabled { get; set; }
         public bool SchemaImported { get; set; }
-        public IEnumerable<string> MemberIds { get; set; } = [];
+        public IReadOnlyCollection<string> MemberIds { get; set; } = [];
 
         /// <summary>Once the admin types in the slug box, the name stops overwriting it.</summary>
         public bool SlugEdited { get; set; }
@@ -4660,13 +4662,15 @@ Create `src/DocPro.Web/Components/Pages/Admin/Projects.razor`:
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
-    private IGrid grid = null!;
     private bool loaded;
     private List<ProjectRow> rows = [];
     private IReadOnlyList<UserOption> cataloguers = [];
     private string? currentUserName;
     private string? errorMessage;
     private string? successMessage;
+    private bool editVisible;
+    private bool editIsNew;
+    private ProjectRow editModel = new();
     private bool deactivateVisible;
     private ProjectRow? deactivating;
 
@@ -4715,38 +4719,58 @@ Create `src/DocPro.Web/Components/Pages/Admin/Projects.razor`:
         ];
     }
 
-    private static void OnNameChanged(ProjectRow model, string value, bool isNew)
+    private void StartCreate()
     {
-        model.Name = value;
-        if (isNew && !model.SlugEdited)
+        editModel = new ProjectRow();
+        editIsNew = true;
+        editVisible = true;
+    }
+
+    private void StartEdit(ProjectRow row)
+    {
+        editModel = new ProjectRow
         {
-            model.Slug = ProjectSlug.Suggest(value);
+            Id = row.Id,
+            Name = row.Name,
+            Slug = row.Slug,
+            MemberIds = [.. row.MemberIds],
+            SlugEdited = true,
+        };
+        editIsNew = false;
+        editVisible = true;
+    }
+
+    private void OnNameChanged(string value)
+    {
+        editModel.Name = value;
+        if (editIsNew && !editModel.SlugEdited)
+        {
+            editModel.Slug = ProjectSlug.Suggest(value);
         }
     }
 
-    private async Task OnEditModelSaving(GridEditModelSavingEventArgs e)
+    private async Task SaveEditAsync()
     {
-        var model = (ProjectRow)e.EditModel;
         errorMessage = null;
         successMessage = null;
 
-        var result = e.IsNew
-            ? await ProjectAdministration.CreateAsync(model.Name, model.Slug.Trim(), currentUserName)
-            : await ProjectAdministration.RenameAsync(((ProjectRow)e.DataItem!).Id, model.Name);
+        var result = editIsNew
+            ? await ProjectAdministration.CreateAsync(editModel.Name, editModel.Slug.Trim(), currentUserName)
+            : await ProjectAdministration.RenameAsync(editModel.Id, editModel.Name);
 
         if (!result.Succeeded)
         {
             errorMessage = L[result.Error.ToString()];
-            e.Cancel = true;
             return;
         }
 
-        await ProjectAdministration.SetMembersAsync(result.ProjectId!.Value, [.. model.MemberIds]);
+        await ProjectAdministration.SetMembersAsync(result.ProjectId!.Value, [.. editModel.MemberIds]);
+        editVisible = false;
 
-        if (e.IsNew)
+        if (editIsNew)
         {
             // Spec §6.1: a new project's first stop is its storage.
-            NavigationManager.NavigateTo($"/p/{model.Slug.Trim()}/admin/storage");
+            NavigationManager.NavigateTo($"/p/{editModel.Slug.Trim()}/admin/storage");
             return;
         }
 
@@ -4806,34 +4830,35 @@ In `src/DocPro.Web/Components/Pages/Admin/Users.razor`:
 (d) Add a column after the Role column:
 
 ```razor
-        <DxGridDataColumn Caption="@L["ProjectsColumn"]">
-            <CellDisplayTemplate Context="cellContext">
-                @{ var row = (UserRow)cellContext.DataItem; }
-                @if (string.Equals(row.Role, DocProRoles.Administrator, StringComparison.Ordinal))
-                {
-                    <span>@L["AllProjects"]</span>
-                }
-                else
-                {
-                    <span>@string.Join(", ", projectOptions.Where(p => row.ProjectIds.Contains(p.Id)).Select(p => p.Name))</span>
-                }
-            </CellDisplayTemplate>
-        </DxGridDataColumn>
+        <MudTd DataLabel="@L["ProjectsColumn"]">
+            @if (string.Equals(context.Role, DocProRoles.Administrator, StringComparison.Ordinal))
+            {
+                <span>@L["AllProjects"]</span>
+            }
+            else
+            {
+                <span>@string.Join(", ", projectOptions.Where(p => context.ProjectIds.Contains(p.Id)).Select(p => p.Name))</span>
+            }
+        </MudTd>
 ```
 
 (e) In the edit form, after the Role item:
 
 ```razor
-            @if (string.Equals(model.Role, DocProRoles.Cataloguer, StringComparison.Ordinal))
+            @if (string.Equals(editModel.Role, DocProRoles.Cataloguer, StringComparison.Ordinal))
             {
-                <DxFormLayoutItem Caption="@L["ProjectsColumn"]" ColSpanMd="12">
-                    <DxTagBox Data="projectOptions"
-                              TData="ProjectOption"
-                              TValue="int"
-                              TextFieldName="@nameof(ProjectOption.Name)"
-                              ValueFieldName="@nameof(ProjectOption.Id)"
-                              @bind-Values="model.ProjectIds" />
-                </DxFormLayoutItem>
+                <MudSelect T="int"
+                           MultiSelection="true"
+                           Label="@L["ProjectsColumn"]"
+                           SelectedValues="editModel.ProjectIds"
+                           SelectedValuesChanged="@((IReadOnlyCollection<int> v) => editModel.ProjectIds = v)"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense">
+                    @foreach (var project in projectOptions)
+                    {
+                        <MudSelectItem T="int" Value="@project.Id">@project.Name</MudSelectItem>
+                    }
+                </MudSelect>
             }
 ```
 
@@ -4897,7 +4922,7 @@ In `src/DocPro.Web/Components/Pages/Admin/Users.razor`:
 - [ ] **Step 4: Build**
 
 Run: `dotnet build src/DocPro.Web/DocPro.Web.csproj`
-Expected: Build succeeded. If `DxTagBox` rejects `@bind-Values` for `IEnumerable<int>`, check the component's `Values` parameter type with the `dx-blazor` docs (`devexpress_docs_search` "DxTagBox Values") and match the property type to it — do not switch to a different component.
+Expected: Build succeeded.
 
 - [ ] **Step 5: Run the service tests again**
 

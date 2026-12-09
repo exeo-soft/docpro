@@ -8,8 +8,8 @@
     opacity: 0.8;
 }
 
-/* .fields-publish-button lives in wwwroot/css/admin.css, and has to: it is handed to a DxButton
-   through CssClass, and CSS isolation would only match it on an element written in this file. */
+/* .fields-publish-button lives in wwwroot/css/admin.css, and has to: it is handed to a MudButton
+   through Class, and CSS isolation would only match it on an element written in this file. */
 
 /* The preview tab's built-in fields. A deliberate copy of .entry-field-grid in
    Documents/DocumentEntry.razor.css rather than a shared class: both are scoped stylesheets, so
