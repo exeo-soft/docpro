@@ -1,0 +1,75 @@
+@namespace DocPro.DynamicForms
+
+<div class="dynamic-form">
+    @foreach (var group in ActiveGroups)
+    {
+        <div class="dynamic-form-group">
+            @if (!string.IsNullOrEmpty(group.Key))
+            {
+                <h3 class="dynamic-form-group-title">@GroupTitle(group)</h3>
+            }
+            @foreach (var field in group)
+            {
+                <DynamicField Field="field"
+                              Value="GetValue(field.Key)"
+                              ValueChanged="value => OnFieldValueChanged(field.Key, value)" />
+            }
+        </div>
+    }
+
+    @if (VisibleDeprecatedFields.Any() || OrphanedKeys.Any())
+    {
+        <div class="dynamic-form-group dynamic-form-group-legacy">
+            <h3 class="dynamic-form-group-title">@LocalizedText.Pick("Παλαιά πεδία", "Former fields")</h3>
+            @foreach (var field in VisibleDeprecatedFields)
+            {
+                <DynamicField Field="field"
+                              Value="GetValue(field.Key)"
+                              ReadOnly="true" />
+            }
+            @foreach (var key in OrphanedKeys)
+            {
+                @* No field behind an orphan, so no configured span: half a row, which is what
+                   every field got before spans existed. *@
+                <div class="dynamic-field dynamic-field-span-2">
+                    <label class="dynamic-field-label">@key</label>
+                    <span>@Values[key]</span>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<CustomFieldSpec> Fields { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyDictionary<string, object?> Values { get; set; } = new Dictionary<string, object?>();
+
+    [Parameter]
+    public EventCallback<(string Key, object? Value)> ValueChanged { get; set; }
+
+    private IEnumerable<IGrouping<string?, CustomFieldSpec>> ActiveGroups =>
+        Fields.Where(f => !f.IsDeprecated)
+              .OrderBy(f => f.DisplayOrder)
+              .GroupBy(f => f.GroupName);
+
+    /// <summary>
+    /// Grouped by the Greek name, which is what the template designer keys groups on; the heading
+    /// takes the English name from whichever field of the group carries one.
+    /// </summary>
+    private static string? GroupTitle(IGrouping<string?, CustomFieldSpec> group) =>
+        LocalizedText.PickOptional(group.Key, group.Select(f => f.GroupNameEn).FirstOrDefault(name => !string.IsNullOrWhiteSpace(name)));
+
+    private IEnumerable<CustomFieldSpec> VisibleDeprecatedFields =>
+        Fields.Where(f => f.IsDeprecated && Values.ContainsKey(f.Key))
+              .OrderBy(f => f.DisplayOrder);
+
+    private IEnumerable<string> OrphanedKeys =>
+        Values.Keys.Where(key => Fields.All(f => f.Key != key));
+
+    private object? GetValue(string key) => Values.TryGetValue(key, out var value) ? value : null;
+
+    private Task OnFieldValueChanged(string key, object? value) => ValueChanged.InvokeAsync((key, value));
+}

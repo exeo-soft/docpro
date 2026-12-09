@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Καταχωρήσεις</value>
+  </data>
+  <data name="TitleFilterPlaceholder" xml:space="preserve">
+    <value>Αναζήτηση τίτλου…</value>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>Όλες οι κατηγορίες</value>
+  </data>
+  <data name="AllDocumentTypes" xml:space="preserve">
+    <value>Όλα τα είδη</value>
+  </data>
+  <data name="AllStatuses" xml:space="preserve">
+    <value>Όλες οι καταστάσεις</value>
+  </data>
+  <data name="StatusDraft" xml:space="preserve">
+    <value>Πρόχειρο</value>
+  </data>
+  <data name="StatusPublished" xml:space="preserve">
+    <value>Δημοσιευμένο</value>
+  </data>
+  <data name="NewDocument" xml:space="preserve">
+    <value>Νέα καταχώρηση</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Άνοιγμα</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Διαγραφή</value>
+  </data>
+  <data name="TitleColumn" xml:space="preserve">
+    <value>Τίτλος</value>
+  </data>
+  <data name="CategoryColumn" xml:space="preserve">
+    <value>Κατηγορία</value>
+  </data>
+  <data name="SubCategoryColumn" xml:space="preserve">
+    <value>Υποκατηγορία</value>
+  </data>
+  <data name="DocumentTypeColumn" xml:space="preserve">
+    <value>Είδος τεκμηρίου</value>
+  </data>
+  <data name="StatusColumn" xml:space="preserve">
+    <value>Κατάσταση</value>
+  </data>
+  <data name="DocumentationDateColumn" xml:space="preserve">
+    <value>Ημ. τεκμηρίωσης</value>
+  </data>
+  <data name="ModifiedAtColumn" xml:space="preserve">
+    <value>Τροποποίηση</value>
+  </data>
+  <data name="FileCountColumn" xml:space="preserve">
+    <value>Αρχεία</value>
+  </data>
+  <data name="PreviousPage" xml:space="preserve">
+    <value>Προηγούμενη</value>
+  </data>
+  <data name="NextPage" xml:space="preserve">
+    <value>Επόμενη</value>
+  </data>
+  <data name="PagerSummary" xml:space="preserve">
+    <value>Εμφάνιση {0}–{1} από {2}</value>
+  </data>
+  <data name="SyncStateColumn" xml:space="preserve">
+    <value>Συγχρονισμός</value>
+  </data>
+  <data name="SyncStateNotSynced" xml:space="preserve">
+    <value>Δεν έχει συγχρονιστεί</value>
+  </data>
+  <data name="SyncStatePending" xml:space="preserve">
+    <value>Σε εκκρεμότητα</value>
+  </data>
+  <data name="SyncStateSynced" xml:space="preserve">
+    <value>Συγχρονίστηκε</value>
+  </data>
+  <data name="SyncStateNotPublishable" xml:space="preserve">
+    <value>Τοπικό σχήμα</value>
+  </data>
+  <data name="SyncStateFailed" xml:space="preserve">
+    <value>Απέτυχε</value>
+  </data>
+  <data name="DeleteHeader" xml:space="preserve">
+    <value>Διαγραφή καταχώρησης</value>
+  </data>
+  <data name="DeletePrompt" xml:space="preserve">
+    <value>Να διαγραφεί η καταχώρηση «{0}»;</value>
+  </data>
+  <data name="DeleteFromTarget" xml:space="preserve">
+    <value>Διαγραφή και από το Omeka S</value>
+  </data>
+  <data name="DeleteFromTargetWarning" xml:space="preserve">
+    <value>Το item θα διαγραφεί οριστικά από το Omeka S μαζί με τα αρχεία του. Αυτό δεν αναιρείται.</value>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Διαγραφή</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Άκυρο</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη έγγραφα.</value>
+  </data>
+  <data name="EmptyFiltered" xml:space="preserve">
+    <value>Κανένα έγγραφο δεν ταιριάζει με τα φίλτρα.</value>
+  </data>
+  <data name="PagerLabel" xml:space="preserve">
+    <value>Σελιδοποίηση</value>
+  </data>
+  <data name="AllSubCategories" xml:space="preserve">
+    <value>Όλες οι υποκατηγορίες</value>
+  </data>
+</root>

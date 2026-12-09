@@ -1,0 +1,152 @@
+@using DocPro.Data.Metadata
+@using DocPro.DynamicForms
+@inject IVocabularyService VocabularyService
+@inject IStringLocalizer<VocabularyTermsDetail> L
+
+<div class="admin-grid-toolbar">
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" StartIcon="@Icons.Material.Outlined.Add" OnClick="StartAdding">@L["NewTerm"]</MudButton>
+</div>
+
+@if (errorMessage is not null)
+{
+    <div class="admin-alert admin-alert-error">@errorMessage</div>
+}
+
+<MudTable Items="terms" Dense="true" Hover="true" Outlined="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh Style="width: 100px;"></MudTh>
+        <MudTh>@L["ValueElColumn"]</MudTh>
+        <MudTh>@L["ValueEnColumn"]</MudTh>
+        <MudTh Style="width: 180px;">@L["CodeColumn"]</MudTh>
+        <MudTh>@L["SortOrderColumn"]</MudTh>
+        <MudTh Style="width: 130px;">@L["ActiveColumn"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd Class="admin-table-actions">
+            <GridAction Kind="GridActionKind.Edit" Text="@L["Edit"]" Click="() => StartEdit(context)" />
+            <GridAction Kind="@(context.IsActive ? GridActionKind.Deprecate : GridActionKind.Reactivate)"
+                        Text="@(context.IsActive ? L["Deactivate"] : L["Activate"])"
+                        Click="() => ToggleActiveAsync(context)" />
+        </MudTd>
+        <MudTd DataLabel="@L["ValueElColumn"]">@context.ValueEl</MudTd>
+        <MudTd DataLabel="@L["ValueEnColumn"]">@context.ValueEn</MudTd>
+        <MudTd DataLabel="@L["CodeColumn"]">@context.Code</MudTd>
+        <MudTd DataLabel="@L["SortOrderColumn"]">@context.SortOrder</MudTd>
+        <MudTd DataLabel="@L["ActiveColumn"]">
+            @if (context.IsActive)
+            {
+                <span class="app-badge app-badge-success">@L["ActiveColumn"]</span>
+            }
+            else
+            {
+                <span class="app-badge">@L["Inactive"]</span>
+            }
+        </MudTd>
+    </RowTemplate>
+</MudTable>
+
+@if (isAdding)
+{
+    <div class="term-add-row d-flex align-center gap-2 mt-3">
+        <MudTextField @bind-Value="newTermValueEl" Placeholder="@L["NewTermPlaceholder"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <MudTextField @bind-Value="newTermValueEn" Placeholder="@L["NewTermEnPlaceholder"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="AddAsync">@L["Add"]</MudButton>
+    </div>
+}
+
+<MudDialog @bind-Visible="editVisible" Options="DialogOptions">
+    <TitleContent>@L["EditFormHeader"]</TitleContent>
+    <DialogContent>
+        <div class="admin-edit-dialog-body">
+            <MudTextField @bind-Value="editValueEl" Label="@L["ValueElColumn"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField @bind-Value="editValueEn" Label="@L["ValueEnColumn"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField Value="@editCode" Label="@L["CodeColumn"]" ReadOnly="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CheckCircle" OnClick="SaveEditAsync">@L["Save"]</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="@(() => editVisible = false)">@L["Cancel"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private static readonly DialogOptions DialogOptions = new() { MaxWidth = MaxWidth.Small, FullWidth = true };
+
+    [Parameter, EditorRequired]
+    public Vocabulary Vocabulary { get; set; } = null!;
+
+    private List<VocabularyTerm> terms = [];
+    private bool isAdding;
+    private string? newTermValueEl;
+    private string? newTermValueEn;
+    private string? errorMessage;
+
+    private bool editVisible;
+    private int editingId;
+    private string editValueEl = string.Empty;
+    private string? editValueEn;
+    private string editCode = string.Empty;
+
+    protected override void OnParametersSet() => terms = [.. Vocabulary.Terms.OrderBy(t => t.SortOrder)];
+
+    private void StartAdding() => isAdding = true;
+
+    private async Task AddAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(newTermValueEl))
+        {
+            await VocabularyService.AddTermAsync(Vocabulary.Id, newTermValueEl, newTermValueEn);
+            newTermValueEl = null;
+            newTermValueEn = null;
+            isAdding = false;
+            await ReloadAsync();
+        }
+    }
+
+    private void StartEdit(VocabularyTerm term)
+    {
+        editingId = term.Id;
+        editValueEl = term.ValueEl;
+        editValueEn = term.ValueEn;
+        editCode = term.Code;
+        editVisible = true;
+    }
+
+    private async Task SaveEditAsync()
+    {
+        errorMessage = null;
+        if (string.IsNullOrWhiteSpace(editValueEl))
+        {
+            errorMessage = L["ValueElRequired"];
+            return;
+        }
+
+        try
+        {
+            await VocabularyService.UpdateTermAsync(editingId, editValueEl, editValueEn);
+            editVisible = false;
+            await ReloadAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private async Task ToggleActiveAsync(VocabularyTerm term)
+    {
+        await VocabularyService.SetTermActiveAsync(term.Id, !term.IsActive);
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        var refreshed = await VocabularyService.ListAsync();
+        var current = refreshed.SingleOrDefault(v => v.Id == Vocabulary.Id);
+        if (current is not null)
+        {
+            Vocabulary = current;
+            terms = [.. Vocabulary.Terms.OrderBy(t => t.SortOrder)];
+        }
+    }
+}

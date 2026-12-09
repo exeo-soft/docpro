@@ -1,0 +1,160 @@
+@namespace DocPro.DynamicForms
+@using System.Globalization
+
+@* The id is what the entry screen's validation summary links to, so a missing field can scroll
+   the user to it instead of leaving them to hunt down a long template. *@
+<div class="dynamic-field dynamic-field-span-@Span" id="@FieldAnchorId.For(Field.Key)">
+    <label class="dynamic-field-label @(IsRequired ? "dynamic-field-label-required" : null)">
+        @Field.Label
+        @if (IsRequired)
+        {
+            <span class="dynamic-field-required-mark" aria-hidden="true">*</span>
+        }
+    </label>
+    @switch (Field.FieldType)
+    {
+        case FieldType.Text:
+            <MudTextField T="string"
+                          Value="@AsText"
+                          ValueChanged="OnTextChanged"
+                          ReadOnly="ReadOnly"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+            break;
+        case FieldType.MultilineText:
+            <MudTextField T="string"
+                          Value="@AsText"
+                          ValueChanged="OnTextChanged"
+                          Lines="3"
+                          ReadOnly="ReadOnly"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+            break;
+        case FieldType.Number:
+            <MudNumericField T="decimal?"
+                             Value="AsNumber"
+                             ValueChanged="OnNumberChanged"
+                             ReadOnly="ReadOnly"
+                             Variant="Variant.Outlined"
+                             Margin="Margin.Dense" />
+            break;
+        case FieldType.Date:
+            <MudDatePicker Date="AsDate"
+                           DateChanged="OnDateChanged"
+                           ReadOnly="ReadOnly"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense"
+                           DateFormat="dd/MM/yyyy"
+                           Editable="true"
+                           Clearable="true" />
+            break;
+        case FieldType.Boolean:
+            <MudCheckBox T="bool"
+                         Value="AsBool"
+                         ValueChanged="OnBoolChanged"
+                         ReadOnly="ReadOnly"
+                         Color="Color.Primary" />
+            break;
+        case FieldType.SingleSelect:
+            <MudSelect T="string"
+                       Value="@AsText"
+                       ValueChanged="OnTextChanged"
+                       ReadOnly="ReadOnly"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense"
+                       Clearable="true">
+                @foreach (var term in Field.OfferedTerms(AsMultiValues))
+                {
+                    <MudSelectItem T="string" Value="@term.Code">@term.Label</MudSelectItem>
+                }
+            </MudSelect>
+            break;
+        case FieldType.MultiSelect:
+            <MudSelect T="string"
+                       MultiSelection="true"
+                       SelectedValues="AsMultiValues"
+                       SelectedValuesChanged="OnMultiValuesChanged"
+                       ToStringFunc="TermLabel"
+                       ReadOnly="ReadOnly"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense"
+                       Clearable="true">
+                @foreach (var term in Field.OfferedTerms(AsMultiValues))
+                {
+                    <MudSelectItem T="string" Value="@term.Code">@term.Label</MudSelectItem>
+                }
+            </MudSelect>
+            break;
+        case FieldType.Files:
+            <span class="dynamic-field-files-placeholder">@LocalizedText.Pick("Τα αρχεία διαχειρίζονται στην οθόνη καταχώρησης.", "Files are managed on the entry screen.")</span>
+            break;
+    }
+    @if (Field.IsDeprecated)
+    {
+        <span class="dynamic-field-deprecated-badge">@LocalizedText.Pick("καταργημένο", "deprecated")</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public CustomFieldSpec Field { get; set; } = null!;
+
+    [Parameter]
+    public object? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<object?> ValueChanged { get; set; }
+
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    private int Span => Math.Clamp(Field.ColumnSpan, 1, FieldDefinition.MaxColumnSpan);
+
+    private bool IsRequired => Field.IsRequired && !Field.IsDeprecated && !ReadOnly;
+
+    private string? AsText => Value as string;
+
+    private decimal? AsNumber => Value switch
+    {
+        null => null,
+        decimal d => d,
+        _ => Convert.ToDecimal(Value, CultureInfo.InvariantCulture),
+    };
+
+    private DateTime? AsDate => Value switch
+    {
+        null => null,
+        DateTime d => d,
+        _ => Convert.ToDateTime(Value, CultureInfo.InvariantCulture),
+    };
+
+    private bool AsBool => Value switch
+    {
+        null => false,
+        bool b => b,
+        _ => Convert.ToBoolean(Value, CultureInfo.InvariantCulture),
+    };
+
+    private IReadOnlyCollection<string> AsMultiValues => MultiSelectValueReader.ReadValues(Value);
+
+    private string TermLabel(string? code)
+    {
+        if (code is null)
+        {
+            return string.Empty;
+        }
+
+        return Field.OfferedTerms(AsMultiValues)
+            .FirstOrDefault(t => string.Equals(t.Code, code, StringComparison.Ordinal))?.Label ?? code;
+    }
+
+    private Task OnTextChanged(string? value) => ValueChanged.InvokeAsync(value);
+
+    private Task OnNumberChanged(decimal? value) => ValueChanged.InvokeAsync(value);
+
+    private Task OnDateChanged(DateTime? value) => ValueChanged.InvokeAsync(value);
+
+    private Task OnBoolChanged(bool value) => ValueChanged.InvokeAsync(value);
+
+    private Task OnMultiValuesChanged(IReadOnlyCollection<string> values) => ValueChanged.InvokeAsync(values.ToList());
+}

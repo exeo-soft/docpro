@@ -1,0 +1,68 @@
+.shortcuts-note {
+    margin-bottom: 0.75rem;
+    opacity: 0.8;
+}
+
+/* Three columns rather than a grid component: twelve fixed rows that are never sorted, filtered
+   or paged do not need one, and a plain list keeps the capture box free to replace the keystroke
+   in place. */
+.shortcuts-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 14rem auto;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    max-width: 44rem;
+}
+
+.shortcuts-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--govgr-border);
+}
+
+.shortcuts-action {
+    font-weight: 600;
+}
+
+/* Bootstrap's reboot draws kbd inverted — white on near-black — and the background below is the
+   light gov.gr surface, so the colour has to come back with it or the keystroke reads as blank. */
+.shortcuts-keys kbd {
+    font-family: inherit;
+    color: inherit;
+    font-size: 0.875rem;
+    padding: 0.15rem 0.45rem;
+    border: 1px solid var(--govgr-border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background-color: var(--govgr-surface);
+}
+
+.shortcuts-unbound {
+    opacity: 0.6;
+    font-style: italic;
+}
+
+/* Reads as a field waiting for input, and the accent outline is the only thing on the row that
+   says which of the twelve is listening. */
+.shortcuts-capture {
+    padding: 0.15rem 0.45rem;
+    border: 2px dashed var(--govgr-primary);
+    border-radius: 4px;
+    color: var(--govgr-primary);
+    font-size: 0.875rem;
+    cursor: text;
+}
+
+.shortcuts-row-actions {
+    display: flex;
+    gap: 0.25rem;
+    justify-content: flex-end;
+}
+
+.shortcuts-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}

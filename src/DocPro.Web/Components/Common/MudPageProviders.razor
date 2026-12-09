@@ -1,0 +1,8 @@
+@*
+  Interactive MudBlazor providers for pages rendered with InteractiveServerNoPrerender.
+  MainLayout renders statically (so Account/Login never opens an unauthenticated SignalR circuit),
+  so interactive pages mount these providers inside their own circuit scope.
+*@
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />

@@ -1,0 +1,57 @@
+/* A four-column row, so each field can claim a quarter, a half, three quarters or the lot via
+   its ColumnSpan. Fields flow left to right and wrap when the next one no longer fits, which is
+   why a span is a width and not a position — the admin orders fields, the grid places them.
+   Row spacing still comes from each field's own margin-bottom, so the gap here is horizontal. */
+.dynamic-form-group {
+    margin-bottom: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 1rem;
+    align-items: start;
+}
+
+/* The spans live here rather than in DynamicField's own stylesheet because they only mean
+   anything relative to this grid — and because the breakpoint below has to be able to undo them,
+   which scoped CSS can't do across a component boundary. Hence ::deep. */
+.dynamic-form-group ::deep .dynamic-field-span-1 {
+    grid-column: span 1;
+}
+
+.dynamic-form-group ::deep .dynamic-field-span-2 {
+    grid-column: span 2;
+}
+
+.dynamic-form-group ::deep .dynamic-field-span-3 {
+    grid-column: span 3;
+}
+
+.dynamic-form-group ::deep .dynamic-field-span-4 {
+    grid-column: span 4;
+}
+
+.dynamic-form-group-title {
+    grid-column: 1 / -1;
+    font-size: 1rem;
+    color: var(--govgr-primary, #003375);
+    border-bottom: 1px solid var(--govgr-border, #b1b4b6);
+    padding-bottom: 0.25rem;
+    margin-bottom: 0.75rem;
+}
+
+/* Phone-width, or the entry screen's stacked layout on a small window: a quarter of not much is
+   unusable, so fall back to one field per row. The spans have to be reset alongside, or a span-2
+   field would ask for a second column that the track list no longer has and grid would invent
+   one, pushing the form off the side of the screen. */
+@media (max-width: 640px) {
+    .dynamic-form-group {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+        .dynamic-form-group ::deep [class*="dynamic-field-span-"] {
+            grid-column: auto;
+        }
+}
+
+.dynamic-form-group-legacy .dynamic-form-group-title {
+    color: var(--govgr-warning, #b35c00);
+}

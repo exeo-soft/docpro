@@ -1,0 +1,284 @@
+@page "/p/{Slug}/admin/publishing"
+@inherits ProjectPageBase
+@attribute [Authorize(Roles = DocProRoles.Administrator)]
+@rendermode DocProRenderModes.InteractiveServerNoPrerender
+@using DocPro.Data.Cataloguing
+@using DocPro.Data.Publishing
+@using DocPro.Data.Projects
+@using DocPro.Publishing
+@using System.Globalization
+@inject IProjectSettingsService ProjectSettings
+@inject IProjectSettingsGuard SettingsGuard
+@inject IPublishingTargetResolver PublishingTargetResolver
+@inject IDryRunService DryRunService
+@inject NavigationManager Navigation
+@inject IDocumentService DocumentService
+@inject IStringLocalizer<PublishingSettings> L
+
+<MudPageProviders />
+
+<PageHeader Title="@L["Title"]" />
+
+@if (errorMessage is not null)
+{
+    <div class="admin-alert admin-alert-error">@errorMessage</div>
+}
+
+@if (warningMessage is not null)
+{
+    <div class="admin-alert admin-alert-warning">@warningMessage</div>
+}
+
+<div class="publishing-field">
+    <MudCheckBox T="bool" Value="enabled" ValueChanged="@((bool v) => enabled = v)" Label="@L["EnabledLabel"]" Color="Color.Primary" />
+</div>
+
+@if (enabled)
+{
+    <div class="publishing-field">
+        <label class="publishing-field-label">@L["BaseUrlLabel"]</label>
+        <MudTextField T="string" Value="@baseUrl" ValueChanged="@((string? v) => baseUrl = v ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </div>
+    <div class="publishing-field">
+        <label class="publishing-field-label">@L["KeyIdentityLabel"]</label>
+        <MudTextField T="string" Value="@keyIdentity" ValueChanged="@((string? v) => keyIdentity = v ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </div>
+    <div class="publishing-field">
+        <label class="publishing-field-label">@L["KeyCredentialLabel"]</label>
+        <MudTextField T="string"
+                      InputType="InputType.Password"
+                      Value="@keyCredentialInput"
+                      ValueChanged="@((string? v) => keyCredentialInput = v ?? string.Empty)"
+                      Placeholder="@L["KeyCredentialPlaceholder"]"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense" />
+    </div>
+    <div class="publishing-field">
+        <MudCheckBox T="bool" Value="publishAsPublic" ValueChanged="@((bool v) => publishAsPublic = v)" Label="@L["PublishAsPublicLabel"]" Color="Color.Primary" />
+    </div>
+    <p>@L["PublishAsPublicHint"]</p>
+}
+
+<div class="publishing-actions">
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync">@L["SaveButton"]</MudButton>
+    @if (enabled)
+    {
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="TestConnectionAsync">@L["TestConnectionButton"]</MudButton>
+    }
+</div>
+
+@if (testResult is not null)
+{
+    <ul class="publishing-test-result">
+        <li>@(testResult.IsReachable ? "✓" : "✗") @L["ReachableLabel"]</li>
+        <li>@(testResult.IsAuthenticated ? "✓" : "✗") @L["AuthenticatedLabel"]</li>
+        <li>@(testResult.CanWrite ? "✓" : "✗") @L["CanWriteLabel"]</li>
+    </ul>
+    @if (testResult.ErrorMessage is not null)
+    {
+        <div class="admin-alert admin-alert-error">@testResult.ErrorMessage</div>
+    }
+}
+
+@if (enabled)
+{
+    <h2>@L["SchemaImportTitle"]</h2>
+    <p>@L["SchemaImportIntro"]</p>
+    <p>@(schemaImportedAt is DateTimeOffset importedAt ? L["SchemaImportedAt", importedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)] : L["SchemaNeverImported"])</p>
+
+    <div class="publishing-actions">
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Outlined.Download"
+                   OnClick="@(() => Navigation.NavigateTo($"{ProjectBase}/admin/publishing/schema"))">
+            @(schemaImportedAt is null ? L["SchemaPreviewButton"] : L["SchemaRefreshButton"])
+        </MudButton>
+    </div>
+
+    <h2>@L["DryRunTitle"]</h2>
+
+    @if (documentOptions.Count == 0)
+    {
+        <p>@L["DryRunNoDocuments"]</p>
+    }
+    else
+    {
+        <div class="publishing-field">
+            <label class="publishing-field-label">@L["DryRunDocumentLabel"]</label>
+            <MudSelect T="int" @bind-Value="selectedDocumentId" Variant="Variant.Outlined" Margin="Margin.Dense">
+                @foreach (var doc in documentOptions)
+                {
+                    <MudSelectItem T="int" Value="@doc.Id">@doc.Display</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+
+        <div class="publishing-actions">
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="PreviewDryRunAsync">@L["DryRunPreviewButton"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="TestPushDryRunAsync">@L["DryRunTestPushButton"]</MudButton>
+        </div>
+
+        @if (dryRunPreview is not null)
+        {
+            <pre class="publishing-dryrun-payload">@dryRunPreview.PayloadJson</pre>
+            @if (dryRunPreview.Warnings.Count > 0)
+            {
+                <div class="admin-alert admin-alert-error">
+                    <strong>@L["DryRunWarningsHeading"]</strong>
+                    <ul>
+                        @foreach (var warning in dryRunPreview.Warnings)
+                        {
+                            <li>@warning</li>
+                        }
+                    </ul>
+                </div>
+            }
+        }
+
+        @if (dryRunPushResult is not null)
+        {
+            <p>@(dryRunPushResult.Success ? "✓" : "✗") @L["DryRunTestPushButton"]</p>
+            @if (dryRunPushResult.ErrorMessage is not null)
+            {
+                <div class="admin-alert admin-alert-error">@dryRunPushResult.ErrorMessage</div>
+            }
+            @if (dryRunPushResult.Warnings.Count > 0)
+            {
+                <div class="admin-alert admin-alert-error">
+                    <strong>@L["DryRunWarningsHeading"]</strong>
+                    <ul>
+                        @foreach (var warning in dryRunPushResult.Warnings)
+                        {
+                            <li>@warning</li>
+                        }
+                    </ul>
+                </div>
+            }
+        }
+    }
+}
+
+@code {
+    private sealed record DocumentPickerItem(int Id, string Display);
+    private bool enabled;
+    private string baseUrl = string.Empty;
+    private string keyIdentity = string.Empty;
+    private string keyCredentialInput = string.Empty;
+    private bool publishAsPublic = true;
+    private string? errorMessage;
+    private string? warningMessage;
+    private ConnectionTestResult? testResult;
+    private IReadOnlyList<DocumentPickerItem> documentOptions = [];
+    private int selectedDocumentId;
+    private DryRunPreviewResult? dryRunPreview;
+    private DryRunPushResult? dryRunPushResult;
+    private DateTimeOffset? schemaImportedAt;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var enabledValue = await ProjectSettings.GetAsync("Omeka", "Enabled");
+        enabled = string.Equals(enabledValue, "true", StringComparison.OrdinalIgnoreCase);
+        baseUrl = await ProjectSettings.GetAsync("Omeka", "BaseUrl") ?? string.Empty;
+        keyIdentity = await ProjectSettings.GetAsync("Omeka", "KeyIdentity") ?? string.Empty;
+        publishAsPublic = !string.Equals(await ProjectSettings.GetAsync("Omeka", "PublishAsPublic"), "false", StringComparison.OrdinalIgnoreCase);
+
+        schemaImportedAt = await ReadSchemaImportedAtAsync();
+
+        if (enabled)
+        {
+            var (documents, _) = await DocumentService.SearchAsync(new DocumentSearchCriteria(null, null, null, null), 1, 50);
+            documentOptions = documents.Select(d => new DocumentPickerItem(d.Id, $"{d.Title} (#{d.Id})")).ToList();
+            if (documentOptions.Count > 0)
+            {
+                selectedDocumentId = documentOptions[0].Id;
+            }
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        errorMessage = null;
+        testResult = null;
+        warningMessage = null;
+
+        var check = await SettingsGuard.CheckPublishingAsync(baseUrl);
+        if (check.IsBlocked)
+        {
+            errorMessage = string.Join(" ", check.Blocking.Select(m => L[m.ToString()].Value));
+            return;
+        }
+
+        warningMessage = check.Warnings.Count == 0 ? null : string.Join(" ", check.Warnings.Select(m => L[m.ToString()].Value));
+
+        try
+        {
+            await ProjectSettings.SetAsync("Omeka", "Enabled", enabled ? "true" : "false", isSecret: false);
+            await ProjectSettings.SetAsync("Omeka", "BaseUrl", baseUrl, isSecret: false);
+            await ProjectSettings.SetAsync("Omeka", "KeyIdentity", keyIdentity, isSecret: false);
+            await ProjectSettings.SetAsync("Omeka", "PublishAsPublic", publishAsPublic ? "true" : "false", isSecret: false);
+
+            if (!string.IsNullOrWhiteSpace(keyCredentialInput))
+            {
+                await ProjectSettings.SetAsync("Omeka", "KeyCredential", keyCredentialInput, isSecret: true);
+                keyCredentialInput = string.Empty;
+            }
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private async Task TestConnectionAsync()
+    {
+        errorMessage = null;
+        testResult = null;
+
+        var target = await PublishingTargetResolver.GetActiveAsync();
+        if (target is null)
+        {
+            errorMessage = L["NotConfiguredError"];
+            return;
+        }
+
+        testResult = await target.TestConnectionAsync();
+    }
+
+    private async Task<DateTimeOffset?> ReadSchemaImportedAtAsync()
+    {
+        var value = await ProjectSettings.GetAsync("Omeka", "SchemaImportedAt");
+        return DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var importedAt) ? importedAt : null;
+    }
+
+    private async Task PreviewDryRunAsync()
+    {
+        errorMessage = null;
+        dryRunPreview = null;
+        dryRunPushResult = null;
+
+        var result = await DryRunService.PreviewAsync(selectedDocumentId);
+        if (result is null)
+        {
+            errorMessage = L["NotConfiguredError"];
+            return;
+        }
+
+        dryRunPreview = result;
+    }
+
+    private async Task TestPushDryRunAsync()
+    {
+        errorMessage = null;
+        dryRunPreview = null;
+        dryRunPushResult = null;
+
+        var result = await DryRunService.TestPushAsync(selectedDocumentId);
+        if (result is null)
+        {
+            errorMessage = L["NotConfiguredError"];
+            return;
+        }
+
+        dryRunPushResult = result;
+    }
+}

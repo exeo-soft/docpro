@@ -1,0 +1,9 @@
+graph TD
+    A["PeriodicTimer: κάθε 10s"] --> B{"sp_getapplock<br/>DocPro:PublishingOutbox"}
+    B -- "το κρατά άλλο instance" --> Z["skip κύκλου"]
+    B -- "OK" --> C["Για κάθε ενεργό project"]
+    C --> D{"Υπάρχει ενεργό<br/>publishing target;"}
+    D -- "όχι" --> C
+    D -- "ναι" --> E["SELECT TOP 10 Pending<br/>NextAttemptAt <= now<br/>ORDER BY CreatedAt, Id"]
+    E --> F["ProcessRowAsync για κάθε γραμμή"]
+    F --> C

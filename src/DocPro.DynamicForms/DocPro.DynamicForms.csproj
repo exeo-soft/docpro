@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    The dynamic field engine: FieldDefinition/FormTemplate/Vocabulary domain model, guardrail
+    rules, and the DynamicField/DynamicForm renderer (docs/entry-screen.md §4). Ships as a
+    reusable NuGet package (PLAN.md D3) — no EF, no reference to DocPro.Data/DocPro.Web.
+  -->
+  <PropertyGroup>
+    <IsEngineProject>true</IsEngineProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DocPro.Core\DocPro.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MudBlazor" />
+  </ItemGroup>
+
+</Project>

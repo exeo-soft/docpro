@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <UserSecretsId>aspnet-DocPro_Web-90bbfc96-f8a0-4def-bcbf-62a31fb9ad0f</UserSecretsId>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DocPro.Core\DocPro.Core.csproj" />
+    <ProjectReference Include="..\DocPro.Data\DocPro.Data.csproj" />
+    <ProjectReference Include="..\DocPro.DynamicForms\DocPro.DynamicForms.csproj" />
+    <ProjectReference Include="..\DocPro.Publishing\DocPro.Publishing.csproj" />
+    <ProjectReference Include="..\DocPro.Publishing.OmekaS\DocPro.Publishing.OmekaS.csproj" />
+    <ProjectReference Include="..\DocPro.ServiceDefaults\DocPro.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\DocPro.Storage\DocPro.Storage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DocPro.Web.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" />
+    <!-- Required by "dotnet ef" when DocPro.Web is the startup project; see efcore-migrations skill. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="MudBlazor" />
+  </ItemGroup>
+
+</Project>

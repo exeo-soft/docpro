@@ -1,0 +1,96 @@
+@page "/"
+@page "/projects"
+@using DocPro.Data.Projects
+@inject IProjectAccess ProjectAccess
+@inject IProjectStatisticsService ProjectStatistics
+@inject NavigationManager NavigationManager
+@inject IStringLocalizer<Home> L
+
+<PageHeader Title="@L["Heading"]" TabTitle="@L["Title"]" Description="@L["Description"]" />
+
+@*
+  Static SSR, like the layout: read once per visit, and the cards are plain links so they work
+  before any circuit exists. "/" lands straight in a project when there is an obvious one (spec
+  §5.6); "/projects" — the header's "Change project" — always shows the cards.
+*@
+<AuthorizeView>
+    <Authorized>
+        @if (projects.Count == 0)
+        {
+            @if (isAdministrator)
+            {
+                <div class="admin-alert">@L["NoProjectsAdmin"]</div>
+                <div class="home-cards">
+                    <a class="home-card home-card-primary" href="admin/projects">
+                        <span class="home-card-title">@L["CreateProject"]</span>
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="admin-alert">@L["NoProjects"]</div>
+            }
+        }
+        <div class="home-cards">
+            @foreach (var project in projects)
+            {
+                var stats = statistics.GetValueOrDefault(project.Id) ?? new ProjectStatistics(0, 0, 0);
+                <a class="@(project.IsActive ? "home-card" : "home-card home-card-muted")" href="@($"p/{project.Slug}/documents")">
+                    <span class="home-card-title">@project.DisplayName</span>
+                    <span class="home-card-count">@stats.DocumentCount</span>
+                    <span class="home-card-text">@L["ProjectCardText", stats.DraftCount]</span>
+                    @if (!project.IsActive)
+                    {
+                        <span class="app-badge app-badge-warning">@L["Inactive"]</span>
+                    }
+                    @if (isAdministrator && stats.FailedSyncCount > 0)
+                    {
+                        <span class="app-badge app-badge-danger">@L["FailedSyncs", stats.FailedSyncCount]</span>
+                    }
+                </a>
+            }
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <div class="home-cards">
+            <a class="home-card home-card-primary" href="Account/Login">
+                <span class="home-card-title">@L["LogInCard"]</span>
+                <span class="home-card-text">@L["LogInCardText"]</span>
+            </a>
+        </div>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+
+    private IReadOnlyList<ProjectSummary> projects = [];
+    private IReadOnlyDictionary<int, ProjectStatistics> statistics = new Dictionary<int, ProjectStatistics>();
+    private bool isAdministrator;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthenticationStateTask is null)
+        {
+            return;
+        }
+
+        var user = (await AuthenticationStateTask).User;
+        if (user.Identity?.IsAuthenticated != true)
+        {
+            return;
+        }
+
+        var path = NavigationManager.ToBaseRelativePath(NavigationManager.Uri).Split('?', '#')[0];
+        if (path.Length == 0 && await ProjectAccess.GetLandingAsync(user) is { } landing)
+        {
+            NavigationManager.NavigateTo($"p/{landing.Slug}/documents");
+            return;
+        }
+
+        isAdministrator = user.IsInRole(DocProRoles.Administrator);
+        projects = await ProjectAccess.ListAccessibleAsync(user);
+        statistics = await ProjectStatistics.GetAsync([.. projects.Select(p => p.Id)]);
+    }
+}

@@ -1,0 +1,134 @@
+/* Shared look for the admin CRUD screens (Phase 2C) — grid actions, status badges and alert banners. */
+
+/* Icon-only row actions (Common/GridAction.razor). */
+.grid-action {
+    margin-inline-end: 0.15rem;
+}
+
+/*
+  Status pills in grid cells and banners. Colour is a second channel, never the only one: the
+  state is always spelled out in words inside the pill.
+*/
+.app-badge {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: #3b3a39;
+    background-color: var(--govgr-surface);
+    border: 1px solid var(--govgr-border);
+}
+
+.app-badge-info {
+    color: var(--govgr-primary);
+    background-color: #e8eef7;
+    border-color: #b7c7e0;
+}
+
+.app-badge-success {
+    color: var(--govgr-success);
+    background-color: #e9f4ec;
+    border-color: #a9d3b6;
+}
+
+.app-badge-warning {
+    color: #8a4700;
+    background-color: #fdf1e3;
+    border-color: #efc596;
+}
+
+.app-badge-danger {
+    color: var(--govgr-error);
+    background-color: #fbeaea;
+    border-color: #e6aaa9;
+}
+
+/*
+  gov.gr notification style: a thick coloured bar on the left and a matching icon, body text in
+  the normal text colour so long messages stay readable. The icon is a CSS mask painted with
+  --alert-accent, so the markup stays a plain <div class="admin-alert …"> everywhere it is used.
+  A bare .admin-alert (no modifier) is informational.
+*/
+.admin-alert {
+    --alert-accent: var(--govgr-primary);
+    --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.25' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M10 9v5' stroke='black' stroke-width='1.75' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='6.25' r='1.1'/%3E%3C/svg%3E");
+    position: relative;
+    padding: 0.75rem 1rem 0.75rem 2.75rem;
+    margin-bottom: 1rem;
+    color: #0b0c0c;
+    background-color: var(--govgr-surface);
+    border-left: 5px solid var(--alert-accent);
+    border-radius: 0 4px 4px 0;
+}
+
+    .admin-alert::before {
+        content: "";
+        position: absolute;
+        left: 0.85rem;
+        top: 0.85rem;
+        width: 1.25rem;
+        height: 1.25rem;
+        background-color: var(--alert-accent);
+        mask: var(--alert-icon) center / contain no-repeat;
+    }
+
+.admin-alert-error {
+    --alert-accent: var(--govgr-error);
+    --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.25' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M10 5.5v5.5' stroke='black' stroke-width='1.75' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='14' r='1.1'/%3E%3C/svg%3E");
+    background-color: #fbeaea;
+}
+
+.admin-alert-success {
+    --alert-accent: var(--govgr-success);
+    --alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.25' fill='none' stroke='black' stroke-width='1.5'/%3E%3Cpath d='M6.25 10.25l2.5 2.5 5-5.25' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-color: #eaf5ee;
+}
+
+.admin-alert-warning {
+    --alert-accent: var(--govgr-warning);
+    background-color: #fdf1e6;
+}
+
+/* "New …" action, moved out of the grid header row so it stops reading as a column caption. */
+.admin-grid-toolbar {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+/*
+  Pop-up edit forms. Without a width the form layout squeezes the editors into two tiny
+  columns; every item spans the full row instead (ColSpanMd="12" on the layout items).
+*/
+.admin-edit-popup {
+    min-width: min(36rem, 92vw);
+}
+
+.admin-edit-form {
+    width: 100%;
+}
+
+.admin-edit-form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+/* Clear of the tab strip above it — see Pages/Admin/FieldDefinitions.razor. */
+.fields-publish-button {
+    margin-top: 1rem;
+}
+
+.admin-table-actions {
+    white-space: nowrap;
+}
+
+.admin-edit-dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-width: min(32rem, 85vw);
+}

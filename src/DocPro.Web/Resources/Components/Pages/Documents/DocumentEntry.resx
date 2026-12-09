@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="StatusDraft" xml:space="preserve">
+    <value>Πρόχειρο</value>
+  </data>
+  <data name="StatusPublished" xml:space="preserve">
+    <value>Δημοσιευμένο</value>
+  </data>
+  <data name="AutosaveSaved" xml:space="preserve">
+    <value>Αποθηκεύτηκε {0}</value>
+  </data>
+  <data name="AutosaveUnsaved" xml:space="preserve">
+    <value>Μη αποθηκευμένο</value>
+  </data>
+  <data name="BasicsGroup" xml:space="preserve">
+    <value>Βασικά</value>
+  </data>
+  <data name="TitleLabel" xml:space="preserve">
+    <value>Τίτλος</value>
+  </data>
+  <data name="DuplicateHint" xml:space="preserve">
+    <value>⚠ Παρόμοιο: #{0}</value>
+  </data>
+  <data name="DuplicateHintLink" xml:space="preserve">
+    <value>Δες</value>
+  </data>
+  <data name="CategoryLabel" xml:space="preserve">
+    <value>Κατηγορία</value>
+  </data>
+  <data name="SubCategoryLabel" xml:space="preserve">
+    <value>Υποκατηγορία</value>
+  </data>
+  <data name="DocumentTypeLabel" xml:space="preserve">
+    <value>Είδος τεκμηρίου</value>
+  </data>
+  <data name="DocumentationDateLabel" xml:space="preserve">
+    <value>Ημερομηνία τεκμηρίωσης</value>
+  </data>
+  <data name="ScanningDateLabel" xml:space="preserve">
+    <value>Ημερομηνία ψηφιοποίησης</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>Γλώσσα</value>
+  </data>
+  <data name="AddFilesButton" xml:space="preserve">
+    <value>Προσθήκη αρχείων από φάκελο</value>
+  </data>
+  <data name="MissingRequiredFields" xml:space="preserve">
+    <value>{0} πεδίο(α) χρειάζονται διόρθωση</value>
+  </data>
+  <data name="ValidationSummaryTitle" xml:space="preserve">
+    <value>Για δημοσίευση απομένουν τα εξής:</value>
+  </data>
+  <data name="ValidationSummaryBlockedTitle" xml:space="preserve">
+    <value>Η δημοσίευση δεν είναι δυνατή. Διορθώστε τα παρακάτω:</value>
+  </data>
+  <data name="ViolationRequired" xml:space="preserve">
+    <value>— υποχρεωτικό</value>
+  </data>
+  <data name="ViolationTooLong" xml:space="preserve">
+    <value>— έως {0} χαρακτήρες</value>
+  </data>
+  <data name="ViolationBelowMinimum" xml:space="preserve">
+    <value>— τουλάχιστον {0}</value>
+  </data>
+  <data name="ViolationAboveMaximum" xml:space="preserve">
+    <value>— το πολύ {0}</value>
+  </data>
+  <data name="ViolationPatternMismatch" xml:space="preserve">
+    <value>— δεν έχει τη ζητούμενη μορφή</value>
+  </data>
+  <data name="SavedToast" xml:space="preserve">
+    <value>Η καταχώρηση αποθηκεύτηκε.</value>
+  </data>
+  <data name="PublishedToast" xml:space="preserve">
+    <value>Η καταχώρηση δημοσιεύτηκε.</value>
+  </data>
+  <data name="PublishBlockedToast" xml:space="preserve">
+    <value>Αποθηκεύτηκε ως πρόχειρο — κάποια πεδία χρειάζονται διόρθωση για δημοσίευση.</value>
+  </data>
+  <data name="FilesAlreadyUsedToast" xml:space="preserve">
+    <value>{0} αρχείο(α) παραλείφθηκαν: χρησιμοποιούνται ήδη σε άλλη καταχώρηση.</value>
+  </data>
+  <data name="SyncStateLabel" xml:space="preserve">
+    <value>Κατάσταση συγχρονισμού</value>
+  </data>
+  <data name="SyncStateNotSynced" xml:space="preserve">
+    <value>Δεν έχει συγχρονιστεί</value>
+  </data>
+  <data name="SyncStatePending" xml:space="preserve">
+    <value>Σε εκκρεμότητα</value>
+  </data>
+  <data name="SyncStateSynced" xml:space="preserve">
+    <value>Συγχρονίστηκε</value>
+  </data>
+  <data name="SyncStateNotPublishable" xml:space="preserve">
+    <value>Τοπικό σχήμα — δεν δημοσιεύεται</value>
+  </data>
+  <data name="SyncStateFailed" xml:space="preserve">
+    <value>Απέτυχε</value>
+  </data>
+  <data name="CopyButton" xml:space="preserve">
+    <value>Αντιγραφή πεδίων</value>
+  </data>
+  <data name="PasteButton" xml:space="preserve">
+    <value>Επικόλληση πεδίων</value>
+  </data>
+  <data name="FieldsCopied" xml:space="preserve">
+    <value>Τα πεδία αντιγράφηκαν. Ανοίξτε μια άλλη καταχώρηση και πατήστε «Επικόλληση πεδίων».</value>
+  </data>
+  <data name="FieldsPasted" xml:space="preserve">
+    <value>Τα πεδία επικολλήθηκαν.</value>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="PublishButton" xml:space="preserve">
+    <value>Δημοσίευση</value>
+  </data>
+  <data name="SaveAndNewButton" xml:space="preserve">
+    <value>Αποθήκευση &amp; Νέο</value>
+  </data>
+  <data name="PublishAndNewButton" xml:space="preserve">
+    <value>Δημοσίευση &amp; Νέο</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Φόρτωση…</value>
+  </data>
+  <data name="NoLookupsError" xml:space="preserve">
+    <value>Δεν υπάρχει ακόμα καμία κατηγορία ή είδος τεκμηρίου — ένας administrator πρέπει να δημιουργήσει τουλάχιστον ένα από κάθε είδος πρώτα.</value>
+  </data>
+  <data name="NotFoundError" xml:space="preserve">
+    <value>Δεν βρέθηκε η καταχώρηση.</value>
+  </data>
+  <data name="NewRecordLabel" xml:space="preserve">
+    <value>Νέα καταχώρηση</value>
+  </data>
+  <data name="NoPublishedTemplateError" xml:space="preserve">
+    <value>Δεν υπάρχει ακόμα δημοσιευμένη φόρμα καταχώρησης — ένας administrator πρέπει να τη δημοσιεύσει πρώτα.</value>
+  </data>
+  <data name="FilesInvalidSignatureToast" xml:space="preserve">
+    <value>{0} αρχείο(α) παραλείφθηκαν: το περιεχόμενό τους δεν αντιστοιχεί στην κατάληξή τους — {1}</value>
+  </data>
+  <data name="FilesVerifyFailedError" xml:space="preserve">
+    <value>Δεν ήταν δυνατός ο έλεγχος των αρχείων πριν την επισύναψη: {0}</value>
+  </data>
+</root>

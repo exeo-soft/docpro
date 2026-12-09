@@ -1,0 +1,65 @@
+﻿@inherits LayoutComponentBase
+@using System.Reflection
+@using System.Globalization
+@inject IStringLocalizer<MainLayout> L
+@inject NavigationManager Navigation
+
+<MudThemeProvider Theme="GovGrTheme.MudTheme" />
+
+<div class="app-shell">
+    <header class="app-header">
+        <div class="app-header-inner">
+            <a class="app-brand" href="">
+                @* A document with a folded corner: a mark, not a logo, until the organisation supplies one. *@
+                <svg class="app-brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M6 2.75h8.25L19.25 7.75V20a1.25 1.25 0 0 1-1.25 1.25H6A1.25 1.25 0 0 1 4.75 20V4A1.25 1.25 0 0 1 6 2.75z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                    <path d="M14 3v5h5M8 12.5h8M8 16h5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                DocPro
+            </a>
+            <NavMenu />
+            @* Full page loads on purpose: the culture of a circuit is fixed when it starts. *@
+            <nav class="app-language" aria-label="@L["LanguageSwitch"]" data-enhance-nav="false">
+                <a href="@CultureUrl("el-GR")" lang="el" class="@(IsEnglish ? null : "is-active")" aria-current="@(IsEnglish ? null : "true")">ΕΛ</a>
+                <a href="@CultureUrl("en-US")" lang="en" class="@(IsEnglish ? "is-active" : null)" aria-current="@(IsEnglish ? "true" : null)">EN</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <article class="content">
+            <ProjectBanner />
+            @Body
+        </article>
+    </main>
+
+    <footer class="app-footer">
+        <div class="app-footer-inner">
+            <span>DocPro · @Company</span>
+            <span>@L["Version", Version]</span>
+        </div>
+    </footer>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    @L["UnhandledError"]
+    <a href="." class="reload">@L["Reload"]</a>
+    <button type="button" class="dismiss" aria-label="@L["Dismiss"]">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+        </svg>
+    </button>
+</div>
+
+@code {
+    // Directory.Build.props supplies both; the "+commit" suffix the SDK appends to the
+    // informational version is build metadata, not something a user needs to read.
+    private static readonly Assembly ThisAssembly = typeof(MainLayout).Assembly;
+    private static readonly string Company = ThisAssembly.GetCustomAttribute<AssemblyCompanyAttribute>()?.Company ?? string.Empty;
+    private static bool IsEnglish => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
+
+    private string CultureUrl(string culture) =>
+        $"culture/{culture}?returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}";
+
+    private static readonly string Version = ThisAssembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? string.Empty;
+}

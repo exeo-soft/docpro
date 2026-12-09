@@ -1,0 +1,44 @@
+@*
+  One row action in a grid's command column: an icon-only button. The localized label goes to title
+  (hover tooltip) and aria-label (screen reader) so rows stay compact and accessible.
+*@
+<MudIconButton Icon="@IconFor(Kind)"
+               Color="@(Kind == GridActionKind.Delete ? Color.Error : Color.Primary)"
+               Size="Size.Small"
+               Href="@Href"
+               Class="grid-action"
+               OnClick="Click"
+               title="@Text"
+               aria-label="@Text" />
+
+@code {
+    [Parameter, EditorRequired]
+    public GridActionKind Kind { get; set; }
+
+    /// <summary>The localized verb — shown as the tooltip and read out by assistive technology.</summary>
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    /// <summary>For actions that are plain navigation (Open), so they stay real links.</summary>
+    [Parameter]
+    public string? Href { get; set; }
+
+    [Parameter]
+    public EventCallback<MouseEventArgs> Click { get; set; }
+
+    private static string IconFor(GridActionKind kind) => kind switch
+    {
+        GridActionKind.Open => Icons.Material.Outlined.EditNote,
+        GridActionKind.Edit => Icons.Material.Outlined.Edit,
+        GridActionKind.Delete => Icons.Material.Outlined.Delete,
+        GridActionKind.MoveUp => Icons.Material.Outlined.ArrowUpward,
+        GridActionKind.MoveDown => Icons.Material.Outlined.ArrowDownward,
+        GridActionKind.MoveUnder => Icons.Material.Outlined.DriveFileMove,
+        GridActionKind.Promote => Icons.Material.Outlined.DriveFolderUpload,
+        GridActionKind.Deprecate => Icons.Material.Outlined.Archive,
+        GridActionKind.Reactivate => Icons.Material.Outlined.Undo,
+        GridActionKind.Disable => Icons.Material.Outlined.Lock,
+        GridActionKind.Enable => Icons.Material.Outlined.LockOpen,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
+    };
+}

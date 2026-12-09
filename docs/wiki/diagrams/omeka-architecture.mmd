@@ -1,0 +1,38 @@
+graph LR
+    subgraph Web["DocPro.Web"]
+        UI1["PublishingSettings<br/>/admin/publishing"]
+        UI2["SchemaImport<br/>/admin/publishing/schema"]
+        UI3["Entry screen /<br/>FileEndpoints"]
+    end
+    subgraph Data["DocPro.Data"]
+        R["PublishingTargetResolver<br/>(settings ανά project)"]
+        SI["PublishingSchemaImportService<br/>+ SchemaImporter"]
+        SB["PublishingSnapshotBuilder"]
+        MB["MediaIngestSnapshotBuilder"]
+        W["PublishingOutboxWorker"]
+        CR["DocumentFileContentReader"]
+    end
+    subgraph Pub["DocPro.Publishing"]
+        I["IPublishingTarget"]
+    end
+    subgraph Omk["DocPro.Publishing.OmekaS"]
+        T["OmekaSPublishingTarget"]
+        ING["Multipart / Sideload / SignedUrl<br/>ingesters"]
+        C["OmekaApiClient<br/>+ OmekaResilience"]
+    end
+    O[("Omeka S<br/>REST API")]
+
+    UI1 --> R
+    UI2 --> SI
+    UI3 --> CR
+    SI --> R
+    W --> R
+    W --> SB
+    W --> MB
+    CR --> R
+    R -- "new per use" --> T
+    T -. "implements" .-> I
+    T --> ING
+    T --> C
+    ING --> C
+    C -- "HTTPS + key_identity/key_credential" --> O

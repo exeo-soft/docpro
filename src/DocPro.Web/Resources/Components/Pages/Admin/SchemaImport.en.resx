@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Schema import from Omeka S</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Choose what to import. A template's required fields (as Omeka S defines them) always come with it. Anything imported before and no longer checked is retired — never deleted. The initial checks show what is imported now.</value>
+  </data>
+  <data name="BackToSettings" xml:space="preserve">
+    <value>← Publishing settings</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Reading the schema from Omeka S…</value>
+  </data>
+  <data name="NothingOffered" xml:space="preserve">
+    <value>Omeka S defines nothing here.</value>
+  </data>
+  <data name="ItemSetsHeading" xml:space="preserve">
+    <value>Categories (item sets)</value>
+  </data>
+  <data name="ItemSetsHint" xml:space="preserve">
+    <value>Each checked item set becomes a category, or stays a sub-category if it was already placed under one.</value>
+  </data>
+  <data name="TemplatesHeading" xml:space="preserve">
+    <value>Document types (resource templates)</value>
+  </data>
+  <data name="TemplatesHint" xml:space="preserve">
+    <value>Each checked template becomes a document type with its own form, holding the fields you check. The title is always the built-in Title field and is not listed here.</value>
+  </data>
+  <data name="VocabulariesHeading" xml:space="preserve">
+    <value>Vocabularies (custom vocabs)</value>
+  </data>
+  <data name="VocabulariesHint" xml:space="preserve">
+    <value>A vocabulary used by a checked field is always imported.</value>
+  </data>
+  <data name="DocumentTypesHeading" xml:space="preserve">
+    <value>Document types</value>
+  </data>
+  <data name="TermCount" xml:space="preserve">
+    <value>{0} terms</value>
+  </data>
+  <data name="UsedByCheckedField" xml:space="preserve">
+    <value>Used by a checked field</value>
+  </data>
+  <data name="StateNew" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="StateRetired" xml:space="preserve">
+    <value>Retired</value>
+  </data>
+  <data name="FieldsChecked" xml:space="preserve">
+    <value>{0} of {1} fields</value>
+  </data>
+  <data name="ShowFields" xml:space="preserve">
+    <value>Fields</value>
+  </data>
+  <data name="HideFields" xml:space="preserve">
+    <value>Hide fields</value>
+  </data>
+  <data name="RequiredHeading" xml:space="preserve">
+    <value>Required (Omeka)</value>
+  </data>
+  <data name="NoRequiredFields" xml:space="preserve">
+    <value>The template has no required fields.</value>
+  </data>
+  <data name="OptionalHeading" xml:space="preserve">
+    <value>Other fields</value>
+  </data>
+  <data name="CheckAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="CheckNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="DublinCore" xml:space="preserve">
+    <value>Dublin Core</value>
+  </data>
+  <data name="CustomVocabulary" xml:space="preserve">
+    <value>Vocabulary {0}</value>
+  </data>
+  <data name="PreviewButton" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="ApplyButton" xml:space="preserve">
+    <value>Apply import</value>
+  </data>
+  <data name="Applied" xml:space="preserve">
+    <value>The schema was imported.</value>
+  </data>
+  <data name="NoChanges" xml:space="preserve">
+    <value>The local schema already matches the selection.</value>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>New: {0}</value>
+  </data>
+  <data name="Updated" xml:space="preserve">
+    <value>Updated: {0}</value>
+  </data>
+  <data name="Retired" xml:space="preserve">
+    <value>Retired: {0}</value>
+  </data>
+  <data name="FormVersions" xml:space="preserve">
+    <value>New form version for: {0}</value>
+  </data>
+  <data name="FieldsAndMappings" xml:space="preserve">
+    <value>{0} imported fields, {1} field mappings written.</value>
+  </data>
+  <data name="LocalDocuments" xml:space="preserve">
+    <value>{0} records follow a local form and will not be published ({1} of them already exist in Omeka S and will no longer be updated).</value>
+  </data>
+  <data name="WarningsHeading" xml:space="preserve">
+    <value>Warnings:</value>
+  </data>
+</root>

@@ -1,0 +1,26 @@
+@inject IStringLocalizer<GridEmptyState> L
+
+<div class="grid-empty-state" role="status">
+    @if (Loading)
+    {
+        <MudProgressCircular Indeterminate="true" Size="Size.Small" Color="Color.Primary" />
+        <span>@L["Loading"]</span>
+    }
+    else
+    {
+        <span>@Text</span>
+        @Actions
+    }
+</div>
+
+@code {
+    /// <summary>True until the page's first load has finished.</summary>
+    [Parameter]
+    public bool Loading { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    [Parameter]
+    public RenderFragment? Actions { get; set; }
+}

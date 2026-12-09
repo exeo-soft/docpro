@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    IPublishingTarget + outbox contracts. Knows nothing about Omeka.
+    Publishing is an optional capability (PLAN.md D7).
+  -->
+  <PropertyGroup>
+    <IsEngineProject>true</IsEngineProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DocPro.Core\DocPro.Core.csproj" />
+    <ProjectReference Include="..\DocPro.Storage\DocPro.Storage.csproj" />
+  </ItemGroup>
+
+</Project>

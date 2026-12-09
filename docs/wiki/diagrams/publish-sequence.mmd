@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant U as Χρήστης (Blazor)
+    participant DS as DocumentService
+    participant DB as SQL Server
+    participant W as PublishingOutboxWorker
+    participant O as Omeka S
+
+    U->>DS: PublishAsync(document)
+    DS->>DB: BEGIN TRAN
+    DS->>DB: UPDATE Documents (Status = Published)
+    DS->>DB: INSERT SyncOutboxes (Publish, Pending)
+    DS->>DB: INSERT SyncOutboxes (IngestMedia, Pending)
+    DS->>DB: COMMIT
+    DS-->>U: επιστρέφει αμέσως
+
+    loop κάθε 10s
+        W->>DB: sp_getapplock "DocPro:PublishingOutbox"
+        W->>DB: SELECT TOP 10 Pending με NextAttemptAt <= now
+        W->>O: POST/PATCH item (metadata)
+        O-->>W: externalItemId
+        W->>DB: Documents.Sync = Synced, row = Completed
+        W->>O: upload αρχείων (IngestMedia)
+        W->>DB: DocumentFiles.IngestState, row = Completed
+    end

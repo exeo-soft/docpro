@@ -1,0 +1,179 @@
+@page "/admin/shortcuts"
+@attribute [Authorize(Roles = DocProRoles.Administrator)]
+@rendermode DocProRenderModes.InteractiveServerNoPrerender
+@using DocPro.Data.Shortcuts
+@inject IShortcutService ShortcutService
+@inject IStringLocalizer<Shortcuts> L
+
+<MudPageProviders />
+
+<PageHeader Title="@L["Title"]" />
+
+@if (bindings is null)
+{
+    <p>@L["Loading"]</p>
+}
+else
+{
+    <p class="shortcuts-note">@L["Intro"]</p>
+
+    @if (errorMessage is not null)
+    {
+        <div class="admin-alert admin-alert-error">@errorMessage</div>
+    }
+
+    @if (savedMessage is not null)
+    {
+        <div class="admin-alert admin-alert-success">@savedMessage</div>
+    }
+
+    <div class="shortcuts-list">
+        @foreach (var binding in bindings)
+        {
+            <div class="shortcuts-row">
+                <span class="shortcuts-action">@L[$"Action{binding.Action}"]</span>
+
+                @if (string.Equals(capturing, binding.Action, StringComparison.Ordinal))
+                {
+                    <div class="shortcuts-capture"
+                         tabindex="0"
+                         @ref="captureBox"
+                         @onkeydown="e => OnCaptured(binding, e)"
+                         @onkeydown:preventDefault
+                         @onkeydown:stopPropagation
+                         @onblur="StopCapturing">
+                        @L["CapturePrompt"]
+                    </div>
+                }
+                else
+                {
+                    <span class="shortcuts-keys">
+                        @if (binding.IsBound)
+                        {
+                            <kbd>@ShortcutKeyLabel.For(binding)</kbd>
+                        }
+                        else
+                        {
+                            <span class="shortcuts-unbound">@L["Unbound"]</span>
+                        }
+                    </span>
+                }
+
+                <span class="shortcuts-row-actions">
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" OnClick="@(() => StartCapturing(binding.Action))">@L["Rebind"]</MudButton>
+                    <MudButton Variant="Variant.Text" Color="Color.Default" Size="Size.Small" Disabled="@(!binding.IsBound)" OnClick="@(() => Unbind(binding))">@L["Clear"]</MudButton>
+                </span>
+            </div>
+        }
+    </div>
+
+    <div class="shortcuts-actions">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync">@L["Save"]</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="RestoreDefaults">@L["RestoreDefaults"]</MudButton>
+    </div>
+}
+
+@code {
+    private List<ShortcutBinding>? bindings;
+    private string? capturing;
+    private ElementReference captureBox;
+    private bool captureBoxNeedsFocus;
+    private string? errorMessage;
+    private string? savedMessage;
+
+    private static readonly string[] modifierCodes =
+        ["ControlLeft", "ControlRight", "AltLeft", "AltRight", "ShiftLeft", "ShiftRight", "MetaLeft", "MetaRight"];
+
+    protected override async Task OnInitializedAsync() =>
+        bindings = [.. await ShortcutService.GetAsync()];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (captureBoxNeedsFocus)
+        {
+            captureBoxNeedsFocus = false;
+            await captureBox.FocusAsync();
+        }
+    }
+
+    private void StartCapturing(string action)
+    {
+        errorMessage = null;
+        savedMessage = null;
+        capturing = action;
+        captureBoxNeedsFocus = true;
+    }
+
+    private void StopCapturing() => capturing = null;
+
+    private void OnCaptured(ShortcutBinding binding, KeyboardEventArgs e)
+    {
+        if (modifierCodes.Contains(e.Code, StringComparer.Ordinal))
+        {
+            return;
+        }
+
+        if (string.Equals(e.Code, "Escape", StringComparison.Ordinal))
+        {
+            StopCapturing();
+            return;
+        }
+
+        binding.Code = e.Code;
+        binding.Ctrl = e.CtrlKey || e.MetaKey;
+        binding.Alt = e.AltKey;
+        binding.Shift = e.ShiftKey;
+
+        errorMessage = Conflict(binding);
+        StopCapturing();
+    }
+
+    private void Unbind(ShortcutBinding binding)
+    {
+        binding.Code = null;
+        binding.Ctrl = binding.Alt = binding.Shift = false;
+        errorMessage = null;
+        savedMessage = null;
+    }
+
+    private void RestoreDefaults()
+    {
+        bindings = [.. ShortcutCatalog.CreateDefaults()];
+        errorMessage = null;
+        savedMessage = null;
+    }
+
+    private string? Conflict(ShortcutBinding binding)
+    {
+        if (ShortcutCatalog.IsReserved(binding))
+        {
+            return string.Format(L["ReservedError"], ShortcutKeyLabel.For(binding));
+        }
+
+        var taken = bindings!.Find(other =>
+            !ReferenceEquals(other, binding) &&
+            other.IsBound &&
+            string.Equals(other.Combination, binding.Combination, StringComparison.Ordinal));
+
+        return taken is null
+            ? null
+            : string.Format(L["DuplicateError"], ShortcutKeyLabel.For(binding), L[$"Action{taken.Action}"]);
+    }
+
+    private async Task SaveAsync()
+    {
+        errorMessage = null;
+        savedMessage = null;
+
+        try
+        {
+            await ShortcutService.SaveAsync(bindings!);
+            bindings = [.. await ShortcutService.GetAsync()];
+            savedMessage = L["Saved"];
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+}

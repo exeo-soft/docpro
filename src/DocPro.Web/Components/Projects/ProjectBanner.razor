@@ -1,0 +1,29 @@
+@inject LayoutProject LayoutProject
+@inject IStringLocalizer<ProjectBanner> L
+
+@* Spec §7: an administrator may open an inactive project; nobody else can reach this. *@
+@if (state is { Project.IsActive: false })
+{
+    <div class="admin-alert admin-alert-warning">@L["InactiveProject"]</div>
+}
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+
+    private LayoutProjectState? state;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthenticationStateTask is null)
+        {
+            return;
+        }
+
+        var user = (await AuthenticationStateTask).User;
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            state = await LayoutProject.GetAsync(user);
+        }
+    }
+}

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Δημοσίευση (Omeka S)</value>
+  </data>
+  <data name="EnabledLabel" xml:space="preserve">
+    <value>Ενεργοποίηση</value>
+  </data>
+  <data name="BaseUrlLabel" xml:space="preserve">
+    <value>Διεύθυνση API (BaseUrl)</value>
+  </data>
+  <data name="KeyIdentityLabel" xml:space="preserve">
+    <value>Key identity</value>
+  </data>
+  <data name="KeyCredentialLabel" xml:space="preserve">
+    <value>Key credential</value>
+  </data>
+  <data name="KeyCredentialPlaceholder" xml:space="preserve">
+    <value>Αφήστε κενό για να μην αλλάξει</value>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="TestConnectionButton" xml:space="preserve">
+    <value>Δοκιμή σύνδεσης</value>
+  </data>
+  <data name="ReachableLabel" xml:space="preserve">
+    <value>Προσβασιμότητα</value>
+  </data>
+  <data name="AuthenticatedLabel" xml:space="preserve">
+    <value>Διαπιστευτήρια</value>
+  </data>
+  <data name="CanWriteLabel" xml:space="preserve">
+    <value>Δικαίωμα εγγραφής</value>
+  </data>
+  <data name="NotConfiguredError" xml:space="preserve">
+    <value>Αποθηκεύστε πρώτα τις ρυθμίσεις σύνδεσης.</value>
+  </data>
+  <data name="DryRunTitle" xml:space="preserve">
+    <value>Δοκιμαστική εκτέλεση</value>
+  </data>
+  <data name="DryRunNoDocuments" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμα καταχωρήσεις για δοκιμή.</value>
+  </data>
+  <data name="DryRunDocumentLabel" xml:space="preserve">
+    <value>Καταχώρηση</value>
+  </data>
+  <data name="DryRunPreviewButton" xml:space="preserve">
+    <value>Προεπισκόπηση</value>
+  </data>
+  <data name="DryRunTestPushButton" xml:space="preserve">
+    <value>Δοκιμαστική δημοσίευση</value>
+  </data>
+  <data name="DryRunWarningsHeading" xml:space="preserve">
+    <value>Προειδοποιήσεις:</value>
+  </data>
+  <data name="SchemaImportTitle" xml:space="preserve">
+    <value>Σχήμα από τον στόχο δημοσίευσης</value>
+  </data>
+  <data name="SchemaImportIntro" xml:space="preserve">
+    <value>Κατηγορίες, λεξιλόγια, τύποι εγγράφων και οι φόρμες τους εισάγονται από το Omeka S, που είναι η πηγή αλήθειας για το σχήμα. Επιλέγετε ποια item sets, πρότυπα και πεδία θα εισαχθούν· ό,τι δεν εισάγεται πια αποσύρεται — δεν διαγράφεται.</value>
+  </data>
+  <data name="SchemaNeverImported" xml:space="preserve">
+    <value>Το σχήμα δεν έχει εισαχθεί ακόμα· καμία καταχώρηση δεν δημοσιεύεται μέχρι τότε.</value>
+  </data>
+  <data name="SchemaImportedAt" xml:space="preserve">
+    <value>Τελευταία εισαγωγή: {0}</value>
+  </data>
+  <data name="SchemaPreviewButton" xml:space="preserve">
+    <value>Επιλογή και εισαγωγή σχήματος…</value>
+  </data>
+  <data name="SchemaRefreshButton" xml:space="preserve">
+    <value>Ανανέωση σχήματος</value>
+  </data>
+  <data name="PublishAsPublicLabel" xml:space="preserve">
+    <value>Δημόσια items</value>
+  </data>
+  <data name="PublishAsPublicHint" xml:space="preserve">
+    <value>Αν είναι επιλεγμένο, οι καταχωρήσεις δημοσιεύονται ως δημόσια items στο Omeka S, ορατά σε όλους. Αλλιώς μπαίνουν ως ιδιωτικά και τα βλέπουν μόνο οι χρήστες του Omeka S. Η αλλαγή εφαρμόζεται σε όσα δημοσιεύονται ή ενημερώνονται από εδώ και πέρα.</value>
+  </data>
+  <data name="PublishingAddressLockedByPublishedRecords" xml:space="preserve">
+    <value>Η διεύθυνση του Omeka S δεν αλλάζει: εγγραφές αυτού του έργου έχουν ήδη δημοσιευτεί εκεί και τα αναγνωριστικά τους ανήκουν σε εκείνη την εγκατάσταση.</value>
+  </data>
+  <data name="PublishingAddressSharedWithAnotherProject" xml:space="preserve">
+    <value>Την ίδια διεύθυνση Omeka S χρησιμοποιεί και άλλο έργο. Ο έλεγχος συμφωνίας θα αναφέρει τα τεκμήρια εκείνου του έργου ως άγνωστα.</value>
+  </data>
+</root>

@@ -1,0 +1,15 @@
+graph TD
+    A["IngestMedia row"] --> B["MediaIngestSnapshotBuilder<br/>αρχεία με IngestState != Ingested<br/>κατά SortOrder"]
+    B --> P{"StorageProvider αρχείου<br/>= ενεργός provider;"}
+    P -- "όχι" --> PX["Failed για αυτό το αρχείο"]
+    P -- "ναι" --> M{"Storage capabilities"}
+    M -- "CanSignUrl" --> SU["SignedUrl<br/>o:ingester = url<br/>ingest_url = SAS 15'"]
+    M -- "CanSideload και<br/>Omeka:SideloadEnabled" --> SL["Sideload<br/>o:ingester = sideload<br/>ingest_filename = prefix + path"]
+    M -- "αλλιώς" --> MP["Multipart<br/>o:ingester = upload<br/>data + file[0]"]
+    SU --> POST["POST api/media<br/>ένα αρχείο ανά request<br/>o:item = itemId, o:source = filename"]
+    SL --> POST
+    MP --> POST
+    POST --> R{"Αποτέλεσμα"}
+    R -- "200 + o:id" --> OK["IngestState = Ingested<br/>ExternalMediaId = o:id"]
+    R -- "απόρριψη (4xx/5xx,<br/>λάθος signature)" --> F["IngestState = Failed<br/>συνέχεια με το επόμενο"]
+    R -- "network exception" --> X["Διακοπή batch (FatalError)<br/>κρατούνται οι επιτυχίες"]

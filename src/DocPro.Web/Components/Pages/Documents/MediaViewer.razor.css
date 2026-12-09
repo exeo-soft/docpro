@@ -1,0 +1,173 @@
+.media-viewer {
+    display: flex;
+    height: 100%;
+    gap: 0.5rem;
+}
+
+/* scrollbar-gutter matters here: overflow-y:auto makes overflow-x compute to auto as well, so
+   once enough pages arrive for the rail to scroll, the scrollbar eats into the width and clips
+   the right-hand edge of every tile — which is exactly where the move buttons sit. */
+.page-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    width: 80px;
+    flex-shrink: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+}
+
+/* padding-bottom keeps the number centred in the part of the tile the move strip does not cover. */
+.page-rail-thumb {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    padding-bottom: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--govgr-surface);
+    border: 2px solid transparent;
+    cursor: pointer;
+}
+
+.page-rail-thumb-active {
+    border-color: var(--govgr-primary);
+}
+
+.page-rail-number {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.page-rail-icon {
+    font-size: 0.6rem;
+    font-weight: 600;
+}
+
+/* A full-width strip along the bottom of the tile rather than a pair of glyphs wedged into
+   the corner: the two buttons were about 10px square, which is below anything reliably clickable. */
+.page-rail-actions {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    display: flex;
+    background: rgba(255, 255, 255, 0.85);
+}
+
+.page-rail-move {
+    flex: 1;
+    padding: 0.15rem 0;
+    border: none;
+    background: transparent;
+    color: var(--govgr-link);
+    font-size: 0.8rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+    .page-rail-move:disabled {
+        color: var(--govgr-border, #b1b4b6);
+        cursor: default;
+    }
+
+.page-rail-ingest-failed {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0.9rem;
+    height: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--govgr-error);
+    color: #fff;
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.viewer-canvas {
+    position: relative;
+    flex: 1;
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Hidden, not auto: the zoomed page is moved by dragging it (MediaViewer.razor.js), and
+       scrollbars would only offer a second, clumsier way to do the same — one that cannot reach
+       the left and top edges of a centred page anyway. */
+    overflow: hidden;
+    background: #222;
+}
+
+/* Fills the canvas so the image's height: 100% still means the canvas height. */
+.viewer-pan {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.viewer-pan-enabled {
+    cursor: grab;
+    /* Lets a touch drag move the page instead of scrolling the screen. */
+    touch-action: none;
+}
+
+.viewer-pan-dragging {
+    cursor: grabbing;
+}
+
+    /* No easing while dragging: the transition is for zoom and rotate clicks, and on a drag it
+       makes the page lag behind the pointer. Selection off so the drag does not paint the page blue. */
+    .viewer-pan-dragging .viewer-image {
+        transition: none;
+        user-select: none;
+    }
+
+.viewer-image {
+    height: 100%;
+    width: auto;
+    max-width: none;
+    transition: transform 0.15s ease;
+}
+
+.viewer-pdf {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.viewer-empty {
+    color: #fff;
+}
+
+.viewer-controls {
+    position: absolute;
+    bottom: 0.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+    .viewer-controls button {
+        background: transparent;
+        border: none;
+        color: #fff;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .viewer-controls span {
+        color: #fff;
+        font-size: 0.8rem;
+    }

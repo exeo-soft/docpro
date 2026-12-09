@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="NewCategory" xml:space="preserve">
+    <value>New category</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="NameColumn" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ExternalItemSetIdColumn" xml:space="preserve">
+    <value>External ID</value>
+  </data>
+  <data name="EditFormHeader" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="HierarchyIntro" xml:space="preserve">
+    <value>The publishing target’s item sets are all imported as categories. “Move under…” turns a category into a sub-category of another, together with its records; “To category” on a sub-category does the reverse.</value>
+  </data>
+  <data name="MoveUnder" xml:space="preserve">
+    <value>Move under…</value>
+  </data>
+  <data name="MoveUnderHeader" xml:space="preserve">
+    <value>Move as sub-category</value>
+  </data>
+  <data name="MoveUnderPrompt" xml:space="preserve">
+    <value>Which category should “{0}” go under?</value>
+  </data>
+  <data name="MoveUnderConfirm" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="MovedStatus" xml:space="preserve">
+    <value>“{0}” is now a sub-category. {1} records were moved.</value>
+  </data>
+  <data name="RetiredColumn" xml:space="preserve">
+    <value>Retired</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>There are no categories yet.</value>
+  </data>
+  <data name="Retire" xml:space="preserve">
+    <value>Retire</value>
+  </data>
+  <data name="Reactivate" xml:space="preserve">
+    <value>Reactivate</value>
+  </data>
+  <data name="RetiredStatus" xml:space="preserve">
+    <value>“{0}” was retired; new records can no longer pick it.</value>
+  </data>
+  <data name="ReactivatedStatus" xml:space="preserve">
+    <value>“{0}” is active again.</value>
+  </data>
+  <data name="NameEnColumn" xml:space="preserve">
+    <value>Name (English)</value>
+  </data>
+</root>

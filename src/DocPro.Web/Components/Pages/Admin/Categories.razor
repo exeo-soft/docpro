@@ -1,0 +1,301 @@
+@page "/p/{Slug}/admin/categories"
+@inherits ProjectPageBase
+@attribute [Authorize(Roles = DocProRoles.Administrator)]
+@rendermode DocProRenderModes.InteractiveServerNoPrerender
+@using System.Globalization
+@using DocPro.Data.Cataloguing
+@inject ICategoryService CategoryService
+@inject IStringLocalizer<Categories> L
+
+<MudPageProviders />
+
+<PageHeader Title="@L["Title"]" Description="@L["HierarchyIntro"]">
+    <Actions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="StartCreate">@L["NewCategory"]</MudButton>
+    </Actions>
+</PageHeader>
+
+@if (errorMessage is not null)
+{
+    <div class="admin-alert admin-alert-error">@errorMessage</div>
+}
+
+@if (statusMessage is not null)
+{
+    <div class="admin-alert admin-alert-success">@statusMessage</div>
+}
+
+<MudTable Items="categories" Dense="true" Hover="true" Outlined="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh Style="width: 48px;"></MudTh>
+        <MudTh Style="width: 170px;"></MudTh>
+        <MudTh>@L["NameColumn"]</MudTh>
+        <MudTh>@L["NameEnColumn"]</MudTh>
+        <MudTh>@L["ExternalItemSetIdColumn"]</MudTh>
+        <MudTh Style="width: 130px;">@L["RetiredColumn"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd>
+            <MudIconButton Icon="@(expandedIds.Contains(context.Id) ? Icons.Material.Outlined.ExpandLess : Icons.Material.Outlined.ExpandMore)"
+                           Size="Size.Small"
+                           OnClick="() => ToggleExpand(context.Id)" />
+        </MudTd>
+        <MudTd Class="admin-table-actions">
+            <GridAction Kind="GridActionKind.Edit" Text="@L["Edit"]" Click="() => StartEdit(context)" />
+            <GridAction Kind="GridActionKind.Delete" Text="@L["Delete"]" Click="() => StartDelete(context)" />
+            @if (context.SubCategories.Count == 0 && categories.Count > 1)
+            {
+                <GridAction Kind="GridActionKind.MoveUnder" Text="@L["MoveUnder"]" Click="() => StartMove(context)" />
+            }
+            @if (context.ExternalItemSetId is null)
+            {
+                @if (context.IsRetired)
+                {
+                    <GridAction Kind="GridActionKind.Reactivate" Text="@L["Reactivate"]" Click="() => SetRetiredAsync(context, false)" />
+                }
+                else
+                {
+                    <GridAction Kind="GridActionKind.Deprecate" Text="@L["Retire"]" Click="() => SetRetiredAsync(context, true)" />
+                }
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["NameColumn"]">@context.Name</MudTd>
+        <MudTd DataLabel="@L["NameEnColumn"]">@context.NameEn</MudTd>
+        <MudTd DataLabel="@L["ExternalItemSetIdColumn"]">@context.ExternalItemSetId</MudTd>
+        <MudTd DataLabel="@L["RetiredColumn"]">
+            @if (context.IsRetired)
+            {
+                <span class="app-badge app-badge-warning">@L["RetiredColumn"]</span>
+            }
+        </MudTd>
+    </RowTemplate>
+    <ChildRowContent>
+        @if (expandedIds.Contains(context.Id))
+        {
+            <MudTr>
+                <td colspan="6" class="pa-4">
+                    <SubCategoriesDetail Category="context" HierarchyChanged="OnHierarchyChangedAsync" />
+                </td>
+            </MudTr>
+        }
+    </ChildRowContent>
+    <NoRecordsContent>
+        <GridEmptyState Loading="!loaded" Text="@L["Empty"]">
+            <Actions>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="StartCreate">@L["NewCategory"]</MudButton>
+            </Actions>
+        </GridEmptyState>
+    </NoRecordsContent>
+</MudTable>
+
+<MudDialog @bind-Visible="editVisible" Options="DialogOptions">
+    <TitleContent>@L["EditFormHeader"]</TitleContent>
+    <DialogContent>
+        <div class="admin-edit-dialog-body">
+            <MudTextField @bind-Value="editName" Label="@L["NameColumn"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField @bind-Value="editNameEn" Label="@L["NameEnColumn"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField @bind-Value="editExternalItemSetId" Label="@L["ExternalItemSetIdColumn"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CheckCircle" OnClick="SaveEditAsync">@L["Save"]</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="@(() => editVisible = false)">@L["Cancel"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+<MudDialog @bind-Visible="deleteVisible" Options="DialogOptions">
+    <TitleContent>@L["Delete"]</TitleContent>
+    <DialogContent>
+        @if (deleting is not null)
+        {
+            <p>@deleting.Name</p>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="ConfirmDeleteAsync">@L["Delete"]</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="@(() => deleteVisible = false)">@L["Cancel"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+<MudDialog @bind-Visible="moveVisible" Options="DialogOptions">
+    <TitleContent>@L["MoveUnderHeader"]</TitleContent>
+    <DialogContent>
+        @if (moving is not null)
+        {
+            <div class="admin-edit-dialog-body">
+                <p>@string.Format(CultureInfo.CurrentCulture, L["MoveUnderPrompt"], moving.Name)</p>
+                <MudSelect T="int?" @bind-Value="moveParentId" Variant="Variant.Outlined" Margin="Margin.Dense">
+                    @foreach (var target in moveTargets)
+                    {
+                        <MudSelectItem T="int?" Value="@target.Id">@target.DisplayName</MudSelectItem>
+                    }
+                </MudSelect>
+            </div>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CheckCircle" Disabled="moveParentId is null" OnClick="MoveAsync">@L["MoveUnderConfirm"]</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="@(() => moveVisible = false)">@L["Cancel"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private static readonly DialogOptions DialogOptions = new() { MaxWidth = MaxWidth.Small, FullWidth = true };
+
+    private bool loaded;
+    private List<Category> categories = [];
+    private readonly HashSet<int> expandedIds = [];
+    private string? errorMessage;
+    private string? statusMessage;
+
+    private bool editVisible;
+    private int? editingId;
+    private string editName = string.Empty;
+    private string? editNameEn;
+    private string? editExternalItemSetId;
+
+    private bool deleteVisible;
+    private Category? deleting;
+
+    private bool moveVisible;
+    private Category? moving;
+    private IReadOnlyList<Category> moveTargets = [];
+    private int? moveParentId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+        loaded = true;
+    }
+
+    private void ToggleExpand(int id)
+    {
+        if (!expandedIds.Remove(id))
+        {
+            expandedIds.Add(id);
+        }
+    }
+
+    private void StartCreate()
+    {
+        editingId = null;
+        editName = string.Empty;
+        editNameEn = null;
+        editExternalItemSetId = null;
+        editVisible = true;
+    }
+
+    private void StartEdit(Category category)
+    {
+        editingId = category.Id;
+        editName = category.Name;
+        editNameEn = category.NameEn;
+        editExternalItemSetId = category.ExternalItemSetId;
+        editVisible = true;
+    }
+
+    private async Task SaveEditAsync()
+    {
+        errorMessage = null;
+        try
+        {
+            if (editingId is null)
+            {
+                await CategoryService.CreateAsync(editName, editNameEn, editExternalItemSetId);
+            }
+            else
+            {
+                await CategoryService.RenameAsync(editingId.Value, editName, editNameEn, editExternalItemSetId);
+            }
+
+            editVisible = false;
+            await ReloadAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void StartDelete(Category category)
+    {
+        deleting = category;
+        deleteVisible = true;
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        deleteVisible = false;
+        if (deleting is null)
+        {
+            return;
+        }
+
+        errorMessage = null;
+        try
+        {
+            await CategoryService.DeleteAsync(deleting.Id);
+            await ReloadAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void StartMove(Category category)
+    {
+        moving = category;
+        moveTargets = [.. categories.Where(c => c.Id != category.Id && !c.IsRetired)];
+        moveParentId = null;
+        moveVisible = true;
+    }
+
+    private async Task MoveAsync()
+    {
+        if (moving is null || moveParentId is not int parentId)
+        {
+            return;
+        }
+
+        errorMessage = null;
+        statusMessage = null;
+        try
+        {
+            var moved = await CategoryService.MoveUnderAsync(moving.Id, parentId);
+            statusMessage = string.Format(CultureInfo.CurrentCulture, L["MovedStatus"], moving.Name, moved);
+            await ReloadAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+
+        moveVisible = false;
+    }
+
+    private async Task SetRetiredAsync(Category category, bool isRetired)
+    {
+        errorMessage = null;
+        statusMessage = null;
+        try
+        {
+            await CategoryService.SetRetiredAsync(category.Id, isRetired);
+            statusMessage = string.Format(CultureInfo.CurrentCulture, L[isRetired ? "RetiredStatus" : "ReactivatedStatus"], category.Name);
+            await ReloadAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private async Task OnHierarchyChangedAsync(string message)
+    {
+        errorMessage = null;
+        statusMessage = message;
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync() => categories = [.. await CategoryService.ListAsync()];
+}

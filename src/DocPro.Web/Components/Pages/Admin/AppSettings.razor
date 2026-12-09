@@ -1,0 +1,405 @@
+@page "/p/{Slug}/admin/storage"
+@inherits ProjectPageBase
+@attribute [Authorize(Roles = DocProRoles.Administrator)]
+@rendermode DocProRenderModes.InteractiveServerNoPrerender
+@using System.Globalization
+@using DocPro.Data.Projects
+@using DocPro.Data.Storage
+@using DocPro.Storage.Sftp
+@inject IProjectSettingsService ProjectSettings
+@inject IProjectSettingsGuard SettingsGuard
+@inject IDocumentStorageResolver StorageResolver
+@inject IStringLocalizer<AppSettings> L
+
+<MudPageProviders />
+
+<PageHeader Title="@L["Title"]" />
+
+@if (errorMessage is not null)
+{
+    <div class="admin-alert admin-alert-error">@errorMessage</div>
+}
+
+@if (savedMessage is not null)
+{
+    <div class="admin-alert admin-alert-success">@savedMessage</div>
+}
+
+@if (warningMessage is not null)
+{
+    <div class="admin-alert admin-alert-warning">@warningMessage</div>
+}
+
+<h2>@L["StorageTitle"]</h2>
+
+<p class="settings-hint">@L["StorageIntro"]</p>
+
+<div class="settings-field">
+    <label class="settings-field-label">@L["ProviderLabel"]</label>
+    <MudSelect T="string"
+               Value="@provider"
+               ValueChanged="@((string? v) => provider = v ?? string.Empty)"
+               Placeholder="@L["ProviderPlaceholder"]"
+               Variant="Variant.Outlined"
+               Margin="Margin.Dense">
+        @foreach (var option in providerOptions)
+        {
+            <MudSelectItem T="string" Value="@option.Value">@option.Display</MudSelectItem>
+        }
+    </MudSelect>
+</div>
+
+@if (initialProvider.Length > 0 && !string.Equals(provider, initialProvider, StringComparison.Ordinal))
+{
+    <div class="admin-alert admin-alert-error">@L["ProviderChangedWarning", initialProvider]</div>
+}
+
+@if (provider is "LocalDisk" or "Smb")
+{
+    <div class="settings-field">
+        <label class="settings-field-label">@L["RootPathLabel"]</label>
+        <MudTextField T="string" Value="@rootPath" ValueChanged="@((string? v) => rootPath = v ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <span class="settings-hint">@L["RootPathHint"]</span>
+    </div>
+}
+else if (provider is "Ftps")
+{
+    <div class="settings-field">
+        <label class="settings-field-label">@L["FtpsHostLabel"]</label>
+        <MudTextField T="string" Value="@ftpsHost" ValueChanged="@((string? v) => ftpsHost = v ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </div>
+    <div class="settings-field">
+        <label class="settings-field-label">@L["FtpsEncryptionLabel"]</label>
+        <MudSelect T="string"
+                   Value="@ftpsEncryptionMode"
+                   ValueChanged="@((string? v) => OnEncryptionModeChanged(v))"
+                   Variant="Variant.Outlined"
+                   Margin="Margin.Dense">
+            @foreach (var option in encryptionOptions)
+            {
+                <MudSelectItem T="string" Value="@option.Value">@option.Display</MudSelectItem>
+            }
+        </MudSelect>
+        <span class="settings-hint">@L["FtpsEncryptionHint"]</span>
+    </div>
+    <div class="settings-field">
+        <label class="settings-field-label">@L["FtpsPortLabel"]</label>
+        <MudNumericField @bind-Value="ftpsPort" Min="1" Max="65535" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </div>
+    <div class="settings-field">
+        <label class="settings-field-label">@L["FtpsUsernameLabel"]</label>
+        <MudTextField T="string" Value="@ftpsUsername" ValueChanged="@((string? v) => ftpsUsername = v ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </div>
+    <div class="settings-field">
+        <label class="settings-field-label">@L["FtpsPasswordLabel"]</label>
+        <MudTextField T="string"
+                      InputType="InputType.Password"
+                      Value="@ftpsPasswordInput"
+                      ValueChanged="@((string? v) => ftpsPasswordInput = v ?? string.Empty)"
+                      Placeholder="@L["FtpsPasswordPlaceholder"]"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense" />
+    </div>
+    <div class="settings-field">
+        <label class="settings-field-label">@L["FtpsRemoteRootPathLabel"]</label>
+        <MudTextField T="string" Value="@ftpsRemoteRootPath" ValueChanged="@((string? v) => ftpsRemoteRootPath = v ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </div>
+    <div class="settings-field">
+        <label class="settings-field-label">@L["FtpsAllowUntrustedLabel"]</label>
+        <MudCheckBox T="bool" Value="ftpsAllowUntrusted" ValueChanged="@((bool v) => ftpsAllowUntrusted = v)" Color="Color.Primary" />
+        <span class="settings-hint">@L["FtpsAllowUntrustedHint"]</span>
+    </div>
+}
+else if (provider is "Sftp")
+{
+    <div class="settings-field">
+        <label class="settings-field-label">@L["FtpsHostLabel"]</label>
+        <MudTextField T="string" Value="@sftpHost" ValueChanged="@((string? v) => sftpHost = v ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </div>
+    <div class="settings-field">
+        <label class="settings-field-label">@L["FtpsPortLabel"]</label>
+        <MudNumericField @bind-Value="sftpPort" Min="1" Max="65535" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </div>
+    <div class="settings-field">
+        <label class="settings-field-label">@L["FtpsUsernameLabel"]</label>
+        <MudTextField T="string" Value="@sftpUsername" ValueChanged="@((string? v) => sftpUsername = v ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </div>
+    <div class="settings-field">
+        <label class="settings-field-label">@L["FtpsPasswordLabel"]</label>
+        <MudTextField T="string"
+                      InputType="InputType.Password"
+                      Value="@sftpPasswordInput"
+                      ValueChanged="@((string? v) => sftpPasswordInput = v ?? string.Empty)"
+                      Placeholder="@L["FtpsPasswordPlaceholder"]"
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense" />
+    </div>
+    <div class="settings-field">
+        <label class="settings-field-label">@L["FtpsRemoteRootPathLabel"]</label>
+        <MudTextField T="string" Value="@sftpRemoteRootPath" ValueChanged="@((string? v) => sftpRemoteRootPath = v ?? string.Empty)" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </div>
+    <div class="settings-field">
+        <label class="settings-field-label">@L["SftpFingerprintLabel"]</label>
+        <MudTextField T="string" Value="@sftpFingerprint" ValueChanged="@((string? v) => sftpFingerprint = v ?? string.Empty)" Placeholder="SHA256:..." Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </div>
+}
+
+<div class="settings-actions">
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync">@L["SaveButton"]</MudButton>
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="TestStorageAsync">@L["TestStorageButton"]</MudButton>
+</div>
+
+@if (testResult is not null)
+{
+    <ul class="settings-test-result">
+        <li>@(testResult.Configured ? "✓" : "✗") @L["TestConfiguredLabel"]</li>
+        <li>@(testResult.CanBrowse ? "✓" : "✗") @L["TestCanBrowseLabel"]</li>
+        <li>@(testResult.CanRead switch { true => "✓", false => "✗", null => "–" }) @L["TestCanReadLabel"]</li>
+    </ul>
+    @if (testResult.ServerFingerprint is not null)
+    {
+        <p class="settings-hint">@L["TestServerFingerprint", testResult.ServerFingerprint]</p>
+    }
+    @if (testResult.CanBrowse && testResult.CanRead is null && testResult.ErrorMessage is null)
+    {
+        <p class="settings-hint">@L["TestNoFileToReadHint"]</p>
+    }
+    @if (testResult.ErrorMessage is not null)
+    {
+        <div class="admin-alert admin-alert-error">@testResult.ErrorMessage</div>
+    }
+}
+
+@code {
+    private sealed record ProviderOption(string Value, string Display);
+
+    private sealed record StorageTestResult(bool Configured, bool CanBrowse, bool? CanRead, string? ErrorMessage, string? ServerFingerprint);
+
+    private IReadOnlyList<ProviderOption> providerOptions = [];
+    private IReadOnlyList<ProviderOption> encryptionOptions = [];
+    private string initialProvider = string.Empty;
+    private string provider = string.Empty;
+    private string rootPath = string.Empty;
+    private string ftpsHost = string.Empty;
+    private int ftpsPort = 21;
+    private string ftpsUsername = string.Empty;
+    private string ftpsPasswordInput = string.Empty;
+    private string ftpsRemoteRootPath = "/";
+    private bool ftpsAllowUntrusted;
+    private string ftpsEncryptionMode = "Explicit";
+    private string sftpHost = string.Empty;
+    private int sftpPort = 22;
+    private string sftpUsername = string.Empty;
+    private string sftpPasswordInput = string.Empty;
+    private string sftpRemoteRootPath = "/";
+    private string sftpFingerprint = string.Empty;
+    private string? errorMessage;
+    private string? savedMessage;
+    private string? warningMessage;
+    private StorageTestResult? testResult;
+    private object? savedSnapshot;
+
+    private object FormSnapshot() =>
+        (provider, rootPath, ftpsHost, ftpsPort, ftpsUsername, ftpsRemoteRootPath, ftpsAllowUntrusted, ftpsEncryptionMode, ftpsPasswordInput.Length > 0,
+         sftpHost, sftpPort, sftpUsername, sftpRemoteRootPath, sftpFingerprint, sftpPasswordInput.Length > 0);
+
+    protected override async Task OnInitializedAsync()
+    {
+        providerOptions =
+        [
+            new("LocalDisk", L["ProviderLocalDisk"]),
+            new("Smb", L["ProviderSmb"]),
+            new("Ftps", L["ProviderFtps"]),
+            new("Sftp", L["ProviderSftp"]),
+        ];
+        encryptionOptions =
+        [
+            new("Explicit", L["FtpsEncryptionExplicit"]),
+            new("Implicit", L["FtpsEncryptionImplicit"]),
+        ];
+
+        provider = await ProjectSettings.GetAsync("Storage", "Provider") ?? string.Empty;
+        initialProvider = provider;
+        rootPath = await ProjectSettings.GetAsync("Storage", "RootPath") ?? string.Empty;
+        ftpsHost = await ProjectSettings.GetAsync("Storage", "FtpsHost") ?? string.Empty;
+        ftpsUsername = await ProjectSettings.GetAsync("Storage", "FtpsUsername") ?? string.Empty;
+        ftpsRemoteRootPath = await ProjectSettings.GetAsync("Storage", "FtpsRemoteRootPath") ?? "/";
+
+        var portRaw = await ProjectSettings.GetAsync("Storage", "FtpsPort");
+        ftpsPort = int.TryParse(portRaw, CultureInfo.InvariantCulture, out var parsedPort) ? parsedPort : 21;
+
+        var allowUntrustedRaw = await ProjectSettings.GetAsync("Storage", "FtpsAllowUntrustedCertificate");
+        ftpsAllowUntrusted = string.Equals(allowUntrustedRaw, "true", StringComparison.Ordinal);
+        ftpsEncryptionMode = await ProjectSettings.GetAsync("Storage", "FtpsEncryptionMode") ?? "Explicit";
+
+        sftpHost = await ProjectSettings.GetAsync("Storage", "SftpHost") ?? string.Empty;
+        sftpUsername = await ProjectSettings.GetAsync("Storage", "SftpUsername") ?? string.Empty;
+        sftpRemoteRootPath = await ProjectSettings.GetAsync("Storage", "SftpRemoteRootPath") ?? "/";
+        sftpFingerprint = await ProjectSettings.GetAsync("Storage", "SftpHostKeyFingerprint") ?? string.Empty;
+        var sftpPortRaw = await ProjectSettings.GetAsync("Storage", "SftpPort");
+        sftpPort = int.TryParse(sftpPortRaw, CultureInfo.InvariantCulture, out var parsedSftpPort) ? parsedSftpPort : 22;
+        savedSnapshot = FormSnapshot();
+    }
+
+    private void OnEncryptionModeChanged(string? mode)
+    {
+        ftpsEncryptionMode = mode ?? "Explicit";
+        ftpsPort = (ftpsEncryptionMode, ftpsPort) switch
+        {
+            ("Implicit", 21) => 990,
+            ("Explicit", 990) => 21,
+            _ => ftpsPort,
+        };
+    }
+
+    private async Task SaveAsync()
+    {
+        errorMessage = null;
+        savedMessage = null;
+        warningMessage = null;
+        testResult = null;
+
+        if (provider.Length == 0)
+        {
+            errorMessage = L["ProviderRequiredError"];
+            return;
+        }
+
+        if (provider is "LocalDisk" or "Smb" && string.IsNullOrWhiteSpace(rootPath))
+        {
+            errorMessage = L["RootPathRequiredError"];
+            return;
+        }
+
+        if ((provider is "Ftps" && (string.IsNullOrWhiteSpace(ftpsHost) || string.IsNullOrWhiteSpace(ftpsUsername)))
+            || (provider is "Sftp" && (string.IsNullOrWhiteSpace(sftpHost) || string.IsNullOrWhiteSpace(sftpUsername))))
+        {
+            errorMessage = L["FtpsRequiredError"];
+            return;
+        }
+
+        var proposed = provider switch
+        {
+            "Ftps" => new StorageLocation(provider, ftpsRemoteRootPath, ftpsHost, ftpsPort, ftpsUsername, ftpsPasswordInput.Length > 0),
+            "Sftp" => new StorageLocation(provider, sftpRemoteRootPath, sftpHost, sftpPort, sftpUsername, sftpPasswordInput.Length > 0),
+            _ => new StorageLocation(provider, rootPath, null, null, null),
+        };
+
+        var check = await SettingsGuard.CheckStorageAsync(proposed);
+        if (check.IsBlocked)
+        {
+            errorMessage = string.Join(" ", check.Blocking.Select(m => L[m.ToString()].Value));
+            return;
+        }
+
+        warningMessage = check.Warnings.Count == 0 ? null : string.Join(" ", check.Warnings.Select(m => L[m.ToString()].Value));
+
+        try
+        {
+            await ProjectSettings.SetAsync("Storage", "Provider", provider, isSecret: false);
+
+            if (provider is "LocalDisk" or "Smb")
+            {
+                await ProjectSettings.SetAsync("Storage", "RootPath", rootPath.Trim(), isSecret: false);
+            }
+            else if (provider is "Ftps")
+            {
+                await ProjectSettings.SetAsync("Storage", "FtpsHost", ftpsHost.Trim(), isSecret: false);
+                await ProjectSettings.SetAsync("Storage", "FtpsPort", ftpsPort.ToString(CultureInfo.InvariantCulture), isSecret: false);
+                await ProjectSettings.SetAsync("Storage", "FtpsUsername", ftpsUsername.Trim(), isSecret: false);
+                await ProjectSettings.SetAsync("Storage", "FtpsRemoteRootPath", ftpsRemoteRootPath.Trim(), isSecret: false);
+                await ProjectSettings.SetAsync("Storage", "FtpsAllowUntrustedCertificate", ftpsAllowUntrusted ? "true" : "false", isSecret: false);
+                await ProjectSettings.SetAsync("Storage", "FtpsEncryptionMode", ftpsEncryptionMode, isSecret: false);
+
+                if (!string.IsNullOrWhiteSpace(ftpsPasswordInput))
+                {
+                    await ProjectSettings.SetAsync("Storage", "FtpsPassword", ftpsPasswordInput, isSecret: true);
+                    ftpsPasswordInput = string.Empty;
+                }
+            }
+            else if (provider is "Sftp")
+            {
+                await ProjectSettings.SetAsync("Storage", "SftpHost", sftpHost.Trim(), isSecret: false);
+                await ProjectSettings.SetAsync("Storage", "SftpPort", sftpPort.ToString(CultureInfo.InvariantCulture), isSecret: false);
+                await ProjectSettings.SetAsync("Storage", "SftpUsername", sftpUsername.Trim(), isSecret: false);
+                await ProjectSettings.SetAsync("Storage", "SftpRemoteRootPath", sftpRemoteRootPath.Trim(), isSecret: false);
+                await ProjectSettings.SetAsync("Storage", "SftpHostKeyFingerprint", sftpFingerprint.Trim(), isSecret: false);
+
+                if (!string.IsNullOrWhiteSpace(sftpPasswordInput))
+                {
+                    await ProjectSettings.SetAsync("Storage", "SftpPassword", sftpPasswordInput, isSecret: true);
+                    sftpPasswordInput = string.Empty;
+                }
+            }
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+            return;
+        }
+
+        initialProvider = provider;
+        savedSnapshot = FormSnapshot();
+        savedMessage = L["SavedMessage"];
+    }
+
+    private async Task TestStorageAsync()
+    {
+        errorMessage = null;
+        savedMessage = null;
+        testResult = null;
+
+        if (!Equals(FormSnapshot(), savedSnapshot))
+        {
+            errorMessage = L["UnsavedChangesTestError"];
+            return;
+        }
+
+        var configured = false;
+        var canBrowse = false;
+        bool? canRead = null;
+        SftpDocumentStorage? sftp = null;
+
+#pragma warning disable CA1031
+        try
+        {
+            await using var storage = await StorageResolver.GetActiveUnpooledAsync();
+            configured = true;
+            sftp = storage as SftpDocumentStorage;
+
+            var entries = await storage.BrowseAsync(string.Empty);
+            canBrowse = true;
+
+            var firstFile = entries.FirstOrDefault(e => !e.IsFolder);
+            if (firstFile is not null)
+            {
+                canRead = false;
+                await using var read = await storage.OpenReadAsync(firstFile.RelativePath);
+                var buffer = new byte[1];
+                await read.ReadAtLeastAsync(buffer, 1, throwOnEndOfStream: false);
+                canRead = true;
+            }
+
+            testResult = new StorageTestResult(configured, canBrowse, canRead, ErrorMessage: null, sftp?.ServerFingerprint);
+        }
+        catch (Exception ex)
+        {
+            testResult = new StorageTestResult(configured, canBrowse, canRead, DescribeFailure(ex), sftp?.ServerFingerprint);
+        }
+#pragma warning restore CA1031
+    }
+
+    private static string DescribeFailure(Exception ex)
+    {
+        var messages = new List<string>();
+        for (var current = ex; current is not null; current = current.InnerException)
+        {
+            if (!messages.Contains(current.Message, StringComparer.Ordinal))
+            {
+                messages.Add(current.Message);
+            }
+        }
+
+        return string.Join(" → ", messages);
+    }
+}

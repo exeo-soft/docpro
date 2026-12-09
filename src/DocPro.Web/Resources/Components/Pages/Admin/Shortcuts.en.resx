@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>The entry screen's shortcuts, shared across the whole instance. Press "Rebind", then the combination you want — Esc to cancel. Changes are stored only when you press Save, and take effect the next time the entry screen is opened.</value>
+  </data>
+  <data name="Rebind" xml:space="preserve">
+    <value>Rebind</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Unbound" xml:space="preserve">
+    <value>not assigned</value>
+  </data>
+  <data name="CapturePrompt" xml:space="preserve">
+    <value>Press keys...</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="RestoreDefaults" xml:space="preserve">
+    <value>Restore defaults</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Shortcuts saved.</value>
+  </data>
+  <data name="DuplicateError" xml:space="preserve">
+    <value>{0} is already assigned to "{1}".</value>
+  </data>
+  <data name="ReservedError" xml:space="preserve">
+    <value>{0} is reserved by the browser and would never reach the page.</value>
+  </data>
+  <data name="ActionSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ActionSaveAndNew" xml:space="preserve">
+    <value>Save and new record</value>
+  </data>
+  <data name="ActionPublish" xml:space="preserve">
+    <value>Publish</value>
+  </data>
+  <data name="ActionPublishAndNew" xml:space="preserve">
+    <value>Publish and new record</value>
+  </data>
+  <data name="ActionCopy" xml:space="preserve">
+    <value>Copy fields</value>
+  </data>
+  <data name="ActionPaste" xml:space="preserve">
+    <value>Paste fields</value>
+  </data>
+  <data name="ActionFocusTitle" xml:space="preserve">
+    <value>Jump to title</value>
+  </data>
+  <data name="ActionNextFile" xml:space="preserve">
+    <value>Next file</value>
+  </data>
+  <data name="ActionPreviousFile" xml:space="preserve">
+    <value>Previous file</value>
+  </data>
+  <data name="ActionZoomIn" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="ActionZoomOut" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="ActionZoomReset" xml:space="preserve">
+    <value>Reset zoom</value>
+  </data>
+</root>

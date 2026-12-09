@@ -1,0 +1,70 @@
+.home-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 1rem;
+}
+
+.home-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.1rem 1.25rem;
+    color: #0b0c0c;
+    text-decoration: none;
+    background-color: white;
+    border: 1px solid var(--govgr-border);
+    border-top: 4px solid var(--govgr-primary);
+    border-radius: 4px;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+    .home-card:hover {
+        border-color: var(--govgr-primary);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .home-card:hover .home-card-title {
+        text-decoration: underline;
+    }
+
+.home-card-title {
+    color: var(--govgr-link);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.home-card-count {
+    color: var(--govgr-primary);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.home-card-text {
+    color: #505a5f;
+    font-size: 0.9rem;
+}
+
+/* The one action card: filled, so "start here" is obvious. */
+.home-card-primary {
+    background-color: var(--govgr-primary);
+    border-color: var(--govgr-primary);
+}
+
+    .home-card-primary .home-card-title,
+    .home-card-primary .home-card-text {
+        color: white;
+    }
+
+.home-card-muted {
+    border-top-color: var(--govgr-border);
+    opacity: 0.8;
+}
+
+.home-card-danger {
+    border-top-color: var(--govgr-error);
+}
+
+    .home-card-danger .home-card-count {
+        color: var(--govgr-error);
+    }

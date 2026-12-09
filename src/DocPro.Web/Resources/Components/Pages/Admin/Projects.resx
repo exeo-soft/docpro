@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Έργα</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Κάθε έργο έχει τη δική του σύνδεση Omeka S, τον δικό του χώρο αποθήκευσης, το δικό του σχήμα και τους δικούς του καταχωρητές.</value>
+  </data>
+  <data name="NewProject" xml:space="preserve">
+    <value>Νέο έργο</value>
+  </data>
+  <data name="EditFormHeader" xml:space="preserve">
+    <value>Έργο</value>
+  </data>
+  <data name="NameColumn" xml:space="preserve">
+    <value>Όνομα</value>
+  </data>
+  <data name="SlugColumn" xml:space="preserve">
+    <value>Διεύθυνση</value>
+  </data>
+  <data name="SlugHint" xml:space="preserve">
+    <value>Μόνο πεζά λατινικά, αριθμοί και παύλες. Δεν αλλάζει μετά τη δημιουργία.</value>
+  </data>
+  <data name="StatusColumn" xml:space="preserve">
+    <value>Κατάσταση</value>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Ενεργό</value>
+  </data>
+  <data name="StatusInactive" xml:space="preserve">
+    <value>Ανενεργό</value>
+  </data>
+  <data name="MembersColumn" xml:space="preserve">
+    <value>Καταχωρητές</value>
+  </data>
+  <data name="DocumentsColumn" xml:space="preserve">
+    <value>Εγγραφές</value>
+  </data>
+  <data name="SetupColumn" xml:space="preserve">
+    <value>Ρύθμιση</value>
+  </data>
+  <data name="SetupStorage" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="SetupOmeka" xml:space="preserve">
+    <value>Omeka S</value>
+  </data>
+  <data name="SetupSchema" xml:space="preserve">
+    <value>Σχήμα</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Άνοιγμα</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Επεξεργασία</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Διαγραφή</value>
+  </data>
+  <data name="Deactivate" xml:space="preserve">
+    <value>Απενεργοποίηση</value>
+  </data>
+  <data name="Activate" xml:space="preserve">
+    <value>Ενεργοποίηση</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Άκυρο</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Δεν υπάρχουν έργα ακόμη.</value>
+  </data>
+  <data name="SavedMessage" xml:space="preserve">
+    <value>Το έργο αποθηκεύτηκε.</value>
+  </data>
+  <data name="ActivatedMessage" xml:space="preserve">
+    <value>Το έργο ενεργοποιήθηκε.</value>
+  </data>
+  <data name="DeactivatedMessage" xml:space="preserve">
+    <value>Το έργο απενεργοποιήθηκε.</value>
+  </data>
+  <data name="DeactivateHeader" xml:space="preserve">
+    <value>Απενεργοποίηση έργου</value>
+  </data>
+  <data name="DeactivatePrompt" xml:space="preserve">
+    <value>Απενεργοποίηση του έργου «{0}»; Θα κρυφτεί από τους καταχωρητές και οι δημοσιεύσεις του θα μείνουν σε αναμονή. Δεν διαγράφεται τίποτα.</value>
+  </data>
+  <data name="DeleteHeader" xml:space="preserve">
+    <value>Διαγραφή έργου</value>
+  </data>
+  <data name="DeletePrompt" xml:space="preserve">
+    <value>Το έργο «{0}» και οι {1} εγγραφές του θα διαγραφούν οριστικά, μαζί με τις κατηγορίες, τα είδη τεκμηρίων, τα πεδία, τα λεξιλόγια, τις ρυθμίσεις και τις αναθέσεις του. Η ενέργεια δεν αναιρείται.</value>
+  </data>
+  <data name="DeleteUnaffected" xml:space="preserve">
+    <value>Τα αρχεία σάρωσης στον χώρο αποθήκευσης και τα τεκμήρια στο Omeka S δεν επηρεάζονται.</value>
+  </data>
+  <data name="DeleteTypeSlug" xml:space="preserve">
+    <value>Πληκτρολογήστε «{0}» για επιβεβαίωση.</value>
+  </data>
+  <data name="DeletedMessage" xml:space="preserve">
+    <value>Το έργο διαγράφηκε.</value>
+  </data>
+  <data name="DeleteFailed" xml:space="preserve">
+    <value>Η διαγραφή δεν ολοκληρώθηκε επειδή το έργο άλλαξε ταυτόχρονα. Δεν διαγράφηκε τίποτα — δοκιμάστε ξανά.</value>
+  </data>
+  <data name="NameRequired" xml:space="preserve">
+    <value>Το όνομα είναι υποχρεωτικό.</value>
+  </data>
+  <data name="SlugInvalid" xml:space="preserve">
+    <value>Η διεύθυνση επιτρέπει μόνο πεζά λατινικά, αριθμούς και μονές παύλες ανάμεσά τους (έως 100 χαρακτήρες).</value>
+  </data>
+  <data name="SlugTaken" xml:space="preserve">
+    <value>Αυτή τη διεύθυνση τη χρησιμοποιεί ήδη άλλο έργο.</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>Το έργο δεν βρέθηκε.</value>
+  </data>
+  <data name="NameEnColumn" xml:space="preserve">
+    <value>Όνομα (αγγλικά)</value>
+  </data>
+</root>

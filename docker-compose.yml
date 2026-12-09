@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: docpro
+      POSTGRES_USER: docpro
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docpro_dev_password}
+    volumes:
+      - docpro_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docpro -d docpro"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__docpro: Host=postgres;Port=5432;Database=docpro;Username=docpro;Password=${POSTGRES_PASSWORD:-docpro_dev_password}
+      Seed__AdminEmail: ${SEED_ADMIN_EMAIL:-administrator@docpro.com}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-}
+      AllowedHosts: ${ALLOWED_HOSTS:-*}
+
+volumes:
+  docpro_pgdata:

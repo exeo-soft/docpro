@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Ρυθμίσεις</value>
+  </data>
+  <data name="StorageTitle" xml:space="preserve">
+    <value>Πηγή αρχείων</value>
+  </data>
+  <data name="StorageIntro" xml:space="preserve">
+    <value>Από πού διαβάζονται τα αρχεία (σαρώσεις) στην οθόνη Καταχώρησης. Τα αρχεία δεν αντιγράφονται — η καταχώρηση δείχνει στο αρχείο εκεί που βρίσκεται. Όταν μια καταχώρηση δημοσιεύεται και έχει ρυθμιστεί το Omeka S, τα αρχεία της ανεβαίνουν και εκεί.</value>
+  </data>
+  <data name="ProviderLabel" xml:space="preserve">
+    <value>Τρόπος αποθήκευσης</value>
+  </data>
+  <data name="ProviderPlaceholder" xml:space="preserve">
+    <value>Επιλέξτε…</value>
+  </data>
+  <data name="ProviderLocalDisk" xml:space="preserve">
+    <value>Τοπικός δίσκος</value>
+  </data>
+  <data name="ProviderSmb" xml:space="preserve">
+    <value>Κοινόχρηστος φάκελος δικτύου (SMB/NAS)</value>
+  </data>
+  <data name="ProviderFtps" xml:space="preserve">
+    <value>FTPS</value>
+  </data>
+  <data name="ProviderChangedWarning" xml:space="preserve">
+    <value>⚠ Αλλάζετε την πηγή αρχείων από «{0}». Οι υπάρχουσες καταχωρήσεις δείχνουν σε αρχεία της προηγούμενης πηγής και δεν θα διαβάζονται από τη νέα.</value>
+  </data>
+  <data name="RootPathLabel" xml:space="preserve">
+    <value>Ριζικός φάκελος</value>
+  </data>
+  <data name="RootPathHint" xml:space="preserve">
+    <value>Π.χ. C:\Scans ή \\nas\share\scans. Ο λογαριασμός που τρέχει την εφαρμογή πρέπει να έχει δικαίωμα ανάγνωσης.</value>
+  </data>
+  <data name="FtpsHostLabel" xml:space="preserve">
+    <value>Διακομιστής</value>
+  </data>
+  <data name="FtpsPortLabel" xml:space="preserve">
+    <value>Θύρα</value>
+  </data>
+  <data name="FtpsUsernameLabel" xml:space="preserve">
+    <value>Όνομα χρήστη</value>
+  </data>
+  <data name="FtpsPasswordLabel" xml:space="preserve">
+    <value>Κωδικός</value>
+  </data>
+  <data name="FtpsPasswordPlaceholder" xml:space="preserve">
+    <value>Αφήστε το κενό για να μείνει ο αποθηκευμένος κωδικός</value>
+  </data>
+  <data name="FtpsRemoteRootPathLabel" xml:space="preserve">
+    <value>Απομακρυσμένος ριζικός φάκελος</value>
+  </data>
+  <data name="FtpsAllowUntrustedLabel" xml:space="preserve">
+    <value>Αποδοχή μη έμπιστου πιστοποιητικού</value>
+  </data>
+  <data name="FtpsAllowUntrustedHint" xml:space="preserve">
+    <value>Ενεργοποιήστε το μόνο για self-signed πιστοποιητικά σε ελεγχόμενο δίκτυο.</value>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="TestStorageButton" xml:space="preserve">
+    <value>Έλεγχος πηγής</value>
+  </data>
+  <data name="TestConfiguredLabel" xml:space="preserve">
+    <value>Η ρύθμιση διαβάστηκε</value>
+  </data>
+<data name="TestCanReadLabel" xml:space="preserve">
+    <value>Ανάγνωση ενός αρχείου</value>
+  </data>
+<data name="SavedMessage" xml:space="preserve">
+    <value>Οι ρυθμίσεις αποθηκεύτηκαν.</value>
+  </data>
+  <data name="ProviderRequiredError" xml:space="preserve">
+    <value>Επιλέξτε τρόπο αποθήκευσης.</value>
+  </data>
+  <data name="RootPathRequiredError" xml:space="preserve">
+    <value>Ο ριζικός φάκελος είναι υποχρεωτικός.</value>
+  </data>
+  <data name="UnsavedChangesTestError" xml:space="preserve">
+    <value>Αποθηκεύστε πρώτα τις αλλαγές — ο έλεγχος χρησιμοποιεί τις αποθηκευμένες ρυθμίσεις.</value>
+  </data>
+  <data name="FtpsRequiredError" xml:space="preserve">
+    <value>Ο διακομιστής και το όνομα χρήστη είναι υποχρεωτικά.</value>
+  </data>
+  <data name="TestCanBrowseLabel" xml:space="preserve">
+    <value>Λίστα του αρχικού φακέλου</value>
+  </data>
+  <data name="TestNoFileToReadHint" xml:space="preserve">
+    <value>Ο αρχικός φάκελος δεν περιέχει αρχεία, οπότε η ανάγνωση δεν δοκιμάστηκε.</value>
+  </data>
+  <data name="FtpsEncryptionLabel" xml:space="preserve">
+    <value>Κρυπτογράφηση</value>
+  </data>
+  <data name="FtpsEncryptionExplicit" xml:space="preserve">
+    <value>Ρητό FTP μέσω TLS (explicit, συνήθως θύρα 21)</value>
+  </data>
+  <data name="FtpsEncryptionImplicit" xml:space="preserve">
+    <value>Έμμεσο FTP μέσω TLS (implicit, συνήθως θύρα 990)</value>
+  </data>
+  <data name="FtpsEncryptionHint" xml:space="preserve">
+    <value>Ίδιο με το πεδίο «Κρυπτογράφηση» στο Site Manager του FileZilla. Αν ο έλεγχος λήγει με «Timed out», δοκιμάστε το άλλο.</value>
+  </data>
+  <data name="ProviderSftp" xml:space="preserve">
+    <value>SFTP (SSH)</value>
+  </data>
+  <data name="SftpFingerprintLabel" xml:space="preserve">
+    <value>Αποτύπωμα κλειδιού διακομιστή (προαιρετικό)</value>
+  </data>
+  <data name="SftpFingerprintHint" xml:space="preserve">
+    <value>Π.χ. SHA256:abc…</value>
+  </data>
+  <data name="TestServerFingerprint" xml:space="preserve">
+    <value>Κλειδί διακομιστή: {0}</value>
+  </data>
+  <data name="StorageLocationLockedByLinkedFiles" xml:space="preserve">
+    <value>Ο πάροχος και ο αρχικός φάκελος δεν αλλάζουν: εγγραφές αυτού του έργου έχουν ήδη συνδεδεμένες σαρώσεις εκεί.</value>
+  </data>
+  <data name="StorageConnectionChangedWithLinkedFiles" xml:space="preserve">
+    <value>Τα στοιχεία σύνδεσης άλλαξαν ενώ υπάρχουν συνδεδεμένες σαρώσεις. Βεβαιωθείτε ότι πρόκειται για τον ίδιο διακομιστή — δοκιμάστε τη σύνδεση.</value>
+  </data>
+</root>

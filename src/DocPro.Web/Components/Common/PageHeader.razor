@@ -1,0 +1,38 @@
+@*
+  The top of every page: the title, an optional one-line description under it, and the page's
+  primary actions ("New …") pinned to the right. One component so every screen opens the same way,
+  instead of each page deciding where its heading and its create button go. It also sets the
+  browser tab title ("<title> · DocPro"), so no page can forget one.
+*@
+<PageTitle>@(TabTitle ?? Title) · DocPro</PageTitle>
+
+<header class="page-header">
+    <div class="page-header-text">
+        <h1>@Title</h1>
+        @if (Description is not null)
+        {
+            <p class="page-header-description">@Description</p>
+        }
+    </div>
+    @if (Actions is not null)
+    {
+        <div class="page-header-actions">
+            @Actions
+        </div>
+    }
+</header>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>Tab title when it should differ from the heading (Home: "Αρχική", not the welcome line).</summary>
+    [Parameter]
+    public string? TabTitle { get; set; }
+
+    [Parameter]
+    public string? Description { get; set; }
+
+    [Parameter]
+    public RenderFragment? Actions { get; set; }
+}

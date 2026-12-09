@@ -1,0 +1,547 @@
+@page "/p/{Slug}/admin/fields"
+@inherits ProjectPageBase
+@attribute [Authorize(Roles = DocProRoles.Administrator)]
+@rendermode DocProRenderModes.InteractiveServerNoPrerender
+@using DocPro.Data.Cataloguing
+@using DocPro.Data.Metadata
+@using DocPro.Data.Publishing
+@using DocPro.DynamicForms
+@using FieldType = DocPro.DynamicForms.FieldType
+@using DocPro.Publishing
+@using static DocPro.DynamicForms.FieldTypeTranslator
+@inject IFormTemplateService FormTemplateService
+@inject IDocumentTypeService DocumentTypeService
+@inject IVocabularyService VocabularyService
+@inject IBasicFieldLayoutService BasicFieldLayoutService
+@inject IPublishingTargetResolver PublishingTargetResolver
+@inject IFieldMappingService FieldMappingService
+@inject IStringLocalizer<FieldDefinitions> L
+
+<MudPageProviders />
+
+<PageHeader Title="@L["Title"]" />
+
+<div class="fields-lineage-picker">
+    <label for="fields-lineage">@L["FormForLabel"]</label>
+    <MudSelect T="int?"
+               Value="selectedDocumentTypeId"
+               ValueChanged="OnLineageChangedAsync"
+               Variant="Variant.Outlined"
+               Margin="Margin.Dense">
+        @foreach (var option in lineageOptions)
+        {
+            <MudSelectItem T="int?" Value="@option.DocumentTypeId">@option.Name</MudSelectItem>
+        }
+    </MudSelect>
+</div>
+
+@if (draft is null)
+{
+    <p>@L["Loading"]</p>
+}
+else
+{
+    <p class="fields-version-banner">
+        @L["DraftVersionLabel"]: @draft.Version
+        @if (latestPublished is not null)
+        {
+            <text> &middot; @L["PublishedVersionLabel"]: @latestPublished.Version</text>
+        }
+    </p>
+
+    @if (errorMessage is not null)
+    {
+        <div class="admin-alert admin-alert-error">@errorMessage</div>
+    }
+
+    <MudTabs Rounded="true" ApplyEffectsToContainer="true" TabPanelsClass="pt-4">
+        <MudTabPanel Text="@L["FieldsTab"]">
+            <div class="admin-grid-toolbar">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="StartNewField">@L["NewField"]</MudButton>
+            </div>
+
+            <MudTable Items="draft.Fields.OrderBy(f => f.DisplayOrder)" Dense="true" Hover="true" Outlined="true" Breakpoint="Breakpoint.Sm">
+                <HeaderContent>
+                    <MudTh Style="width: 170px;"></MudTh>
+                    <MudTh>@L["KeyColumn"]</MudTh>
+                    <MudTh>@L["LabelElColumn"]</MudTh>
+                    <MudTh>@L["LabelEnColumn"]</MudTh>
+                    <MudTh>@L["FieldTypeColumn"]</MudTh>
+                    <MudTh>@L["GroupColumn"]</MudTh>
+                    <MudTh>@L["GroupEnColumn"]</MudTh>
+                    <MudTh Style="width: 90px; text-align: right;"><span title="@L["ColumnSpanColumn"]">@L["ColumnSpanShortColumn"]</span></MudTh>
+                    <MudTh Style="width: 110px;">@L["RequiredColumn"]</MudTh>
+                    <MudTh Style="width: 110px;">@L["SearchableColumn"]</MudTh>
+                    <MudTh Style="width: 130px;">@L["DeprecatedColumn"]</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd Class="admin-table-actions">
+                        <GridAction Kind="GridActionKind.Edit" Text="@L["Edit"]" Click="() => StartEditFieldAsync(context)" />
+                        <GridAction Kind="GridActionKind.MoveUp" Text="@L["MoveUp"]" Click="() => MoveAsync(context, up: true)" />
+                        <GridAction Kind="GridActionKind.MoveDown" Text="@L["MoveDown"]" Click="() => MoveAsync(context, up: false)" />
+                        <GridAction Kind="@(context.IsDeprecated ? GridActionKind.Reactivate : GridActionKind.Deprecate)"
+                                    Text="@(context.IsDeprecated ? L["Reactivate"] : L["Deprecate"])"
+                                    Click="() => ToggleDeprecatedAsync(context)" />
+                    </MudTd>
+                    <MudTd DataLabel="@L["KeyColumn"]">@context.Key</MudTd>
+                    <MudTd DataLabel="@L["LabelElColumn"]">@context.LabelEl</MudTd>
+                    <MudTd DataLabel="@L["LabelEnColumn"]">@context.LabelEn</MudTd>
+                    <MudTd DataLabel="@L["FieldTypeColumn"]">@context.FieldType</MudTd>
+                    <MudTd DataLabel="@L["GroupColumn"]">@context.GroupName</MudTd>
+                    <MudTd DataLabel="@L["GroupEnColumn"]">@context.GroupNameEn</MudTd>
+                    <MudTd DataLabel="@L["ColumnSpanShortColumn"]" Style="text-align: right;">@context.ColumnSpan</MudTd>
+                    <MudTd DataLabel="@L["RequiredColumn"]">@(context.IsRequired ? "✓" : "")</MudTd>
+                    <MudTd DataLabel="@L["SearchableColumn"]">@(context.IsSearchable ? "✓" : "")</MudTd>
+                    <MudTd DataLabel="@L["DeprecatedColumn"]">
+                        @if (context.IsDeprecated)
+                        {
+                            <span class="app-badge app-badge-warning">@L["DeprecatedColumn"]</span>
+                        }
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
+        </MudTabPanel>
+
+        <MudTabPanel Text="@L["BasicFieldsTab"]">
+            <p class="fields-basic-note">@L["BasicFieldsNote"]</p>
+
+            <MudTable Items="basicFields" Dense="true" Hover="true" Outlined="true" Breakpoint="Breakpoint.Sm">
+                <HeaderContent>
+                    <MudTh Style="width: 100px;"></MudTh>
+                    <MudTh>@L["BasicFieldColumn"]</MudTh>
+                    <MudTh Style="width: 150px;"><span title="@L["ColumnSpanColumn"]">@L["ColumnSpanShortColumn"]</span></MudTh>
+                    <MudTh Style="width: 150px;">@L["VisibleColumn"]</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd Class="admin-table-actions">
+                        <GridAction Kind="GridActionKind.MoveUp" Text="@L["MoveUp"]" Click="() => MoveBasicFieldAsync(context, up: true)" />
+                        <GridAction Kind="GridActionKind.MoveDown" Text="@L["MoveDown"]" Click="() => MoveBasicFieldAsync(context, up: false)" />
+                    </MudTd>
+                    <MudTd DataLabel="@L["BasicFieldColumn"]">@L[$"BasicField{context.Key}"]</MudTd>
+                    <MudTd DataLabel="@L["ColumnSpanShortColumn"]">
+                        <MudSelect T="int"
+                                   Value="context.ColumnSpan"
+                                   ValueChanged="@((int span) => SetBasicFieldSpanAsync(context, span))"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense">
+                            @foreach (var span in columnSpans)
+                            {
+                                <MudSelectItem T="int" Value="@span">@span</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudTd>
+                    <MudTd DataLabel="@L["VisibleColumn"]">
+                        <MudCheckBox T="bool"
+                                     Value="context.IsVisible"
+                                     ValueChanged="@((bool visible) => SetBasicFieldVisibleAsync(context, visible))"
+                                     Disabled="@(!BasicFieldCatalog.CanHide(context.Key))"
+                                     Color="Color.Primary" />
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
+        </MudTabPanel>
+
+        <MudTabPanel Text="@L["PreviewTab"]">
+            <div class="fields-preview-grid">
+                @foreach (var basicField in basicFields.Where(f => f.IsVisible))
+                {
+                    var isRequired = BasicFieldCatalog.IsRequired(basicField.Key);
+                    var span = Math.Clamp(basicField.ColumnSpan, 1, FieldDefinition.MaxColumnSpan);
+                    <div class="fields-preview-field fields-preview-span-@span">
+                        <label class="fields-preview-label @(isRequired ? "fields-preview-label-required" : null)">
+                            @L[$"BasicField{basicField.Key}"]
+                            @if (isRequired)
+                            {
+                                <span class="fields-preview-required-mark" aria-hidden="true">*</span>
+                            }
+                        </label>
+                        @switch (basicField.Key)
+                        {
+                            case BasicFieldCatalog.Title:
+                            case BasicFieldCatalog.Language:
+                                <MudTextField T="string" Value="@string.Empty" ReadOnly="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                break;
+                            case BasicFieldCatalog.Category:
+                            case BasicFieldCatalog.SubCategory:
+                            case BasicFieldCatalog.DocumentType:
+                                <MudSelect T="string" ReadOnly="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                break;
+                            case BasicFieldCatalog.DocumentationDate:
+                            case BasicFieldCatalog.ScanningDate:
+                                <MudDatePicker Date="noPreviewDate" ReadOnly="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                break;
+                        }
+                    </div>
+                }
+            </div>
+
+            <DynamicForm Fields="PreviewFields" Values="previewValues" />
+        </MudTabPanel>
+    </MudTabs>
+
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CheckCircle" OnClick="PublishAsync" Class="fields-publish-button">@L["PublishButton"]</MudButton>
+}
+
+<MudDialog @bind-Visible="editVisible" Options="DialogOptions">
+    <TitleContent>@L["EditFormHeader"]</TitleContent>
+    <DialogContent>
+        <div class="admin-edit-dialog-body">
+            <MudTextField @bind-Value="editModel.Key" Label="@L["KeyColumn"]" ReadOnly="@(!editIsNew)" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField @bind-Value="editModel.LabelEl" Label="@L["LabelElColumn"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField @bind-Value="editModel.LabelEn" Label="@L["LabelEnColumn"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudSelect T="FieldType" @bind-Value="editModel.FieldType" Label="@L["FieldTypeColumn"]" Variant="Variant.Outlined" Margin="Margin.Dense">
+                @foreach (var item in fieldTypes)
+                {
+                    <MudSelectItem T="FieldType" Value="@item.Value">@item.Text</MudSelectItem>
+                }
+            </MudSelect>
+            <MudTextField @bind-Value="editModel.GroupName" Label="@L["GroupColumn"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField @bind-Value="editModel.GroupNameEn" Label="@L["GroupEnColumn"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudSelect T="int" @bind-Value="editModel.ColumnSpan" Label="@L["ColumnSpanColumn"]" Variant="Variant.Outlined" Margin="Margin.Dense">
+                @foreach (var span in columnSpans)
+                {
+                    <MudSelectItem T="int" Value="@span">@span</MudSelectItem>
+                }
+            </MudSelect>
+            <MudCheckBox @bind-Value="editModel.IsRequired" Label="@L["RequiredColumn"]" Color="Color.Primary" />
+            <MudCheckBox @bind-Value="editModel.IsSearchable" Label="@L["SearchableColumn"]" Color="Color.Primary" />
+            @if (editModel.FieldType is FieldType.SingleSelect or FieldType.MultiSelect)
+            {
+                <MudSelect T="int?" @bind-Value="editModel.VocabularyId" Label="@L["VocabularyColumn"]" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true">
+                    @foreach (var vocab in vocabularies)
+                    {
+                        <MudSelectItem T="int?" Value="@vocab.Id">@vocab.DisplayName</MudSelectItem>
+                    }
+                </MudSelect>
+            }
+            @if (publishingTarget is not null && editModel.FieldType != FieldType.Files)
+            {
+                <MudCheckBox @bind-Value="editingIsMapped" Label="@L["PublishingMappedLabel"]" Color="Color.Primary" />
+                @if (editingIsMapped)
+                {
+                    <MudSelect T="string"
+                               Value="@editingSelectedPropertyId"
+                               ValueChanged="OnSelectedPropertyChanged"
+                               Label="@L["PublishingPropertyLabel"]"
+                               Variant="Variant.Outlined"
+                               Margin="Margin.Dense"
+                               Clearable="true">
+                        @foreach (var prop in propertyOptions)
+                        {
+                            <MudSelectItem T="string" Value="@prop.PropertyId">@prop.Label</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudSelect T="PublishingValueType" @bind-Value="editingValueType" Label="@L["PublishingValueTypeLabel"]" Variant="Variant.Outlined" Margin="Margin.Dense">
+                        @foreach (var vt in valueTypes)
+                        {
+                            <MudSelectItem T="PublishingValueType" Value="@vt">@vt</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudTextField @bind-Value="editingLanguage" Label="@L["PublishingLanguageLabel"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    @if (editModel.FieldType == FieldType.MultiSelect)
+                    {
+                        <MudSelect T="MultiValueStrategy" @bind-Value="editingMultiValueStrategy" Label="@L["PublishingMultiValueStrategyLabel"]" Variant="Variant.Outlined" Margin="Margin.Dense">
+                            @foreach (var strategy in multiValueStrategies)
+                            {
+                                <MudSelectItem T="MultiValueStrategy" Value="@strategy">@strategy</MudSelectItem>
+                            }
+                        </MudSelect>
+                    }
+                }
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CheckCircle" OnClick="SaveFieldAsync">@L["Save"]</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="@(() => editVisible = false)">@L["Cancel"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private static readonly DialogOptions DialogOptions = new() { MaxWidth = MaxWidth.Small, FullWidth = true };
+
+    private FormTemplate? draft;
+    private FormTemplate? latestPublished;
+    private IReadOnlyList<FormLineageOption> lineageOptions = [];
+    private int? selectedDocumentTypeId;
+    private IReadOnlyList<Vocabulary> vocabularies = [];
+    private List<BasicFieldLayout> basicFields = [];
+    private string? errorMessage;
+    private readonly Dictionary<string, object?> previewValues = [];
+    private static readonly ICollection<FieldTypeItem> fieldTypes = FieldTypeTranslator.GetTypes();
+    private static readonly int[] columnSpans = [.. Enumerable.Range(1, FieldDefinition.MaxColumnSpan)];
+    private static readonly PublishingValueType[] valueTypes = Enum.GetValues<PublishingValueType>();
+    private static readonly DateTime? noPreviewDate = null;
+    private static readonly MultiValueStrategy[] multiValueStrategies = Enum.GetValues<MultiValueStrategy>();
+
+    private bool editVisible;
+    private bool editIsNew;
+    private FieldDefinition? editOriginal;
+    private FieldDefinition editModel = new() { Key = string.Empty, LabelEl = string.Empty, ColumnSpan = 2 };
+
+    private IReadOnlyList<CustomFieldSpec> PreviewFields =>
+        draft is null ? [] : [.. draft.Fields.Select(definition => CustomFieldSpec.From(definition, TermsFor(definition)))];
+
+    private IReadOnlyList<VocabularyTerm>? TermsFor(FieldDefinition field)
+    {
+        if (field.VocabularyId is not int vocabularyId)
+        {
+            return null;
+        }
+
+        var vocabulary = vocabularies.FirstOrDefault(v => v.Id == vocabularyId);
+        return vocabulary is null ? null : [.. vocabulary.Terms.Where(term => term.IsActive).OrderBy(term => term.SortOrder)];
+    }
+
+    private IPublishingTarget? publishingTarget;
+    private IReadOnlyList<PublishingPropertyOption> propertyOptions = [];
+    private bool editingIsMapped;
+    private string? editingSelectedPropertyId;
+    private PublishingPropertyOption? editingSelectedProperty;
+    private PublishingValueType editingValueType;
+    private string? editingLanguage;
+    private MultiValueStrategy editingMultiValueStrategy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        lineageOptions =
+        [
+            new FormLineageOption(null, L["SharedForm"]),
+            .. (await DocumentTypeService.ListAsync())
+                .Where(t => !t.IsRetired)
+                .Select(t => new FormLineageOption(t.Id, t.DisplayName)),
+        ];
+
+        await ReloadAsync();
+
+        publishingTarget = await PublishingTargetResolver.GetActiveAsync();
+        if (publishingTarget is not null)
+        {
+            propertyOptions = await publishingTarget.ListPropertiesAsync();
+        }
+    }
+
+    private async Task ReloadAsync()
+    {
+        draft = await FormTemplateService.CreateOrOpenDraftAsync(selectedDocumentTypeId);
+        latestPublished = await FormTemplateService.GetLatestPublishedAsync(selectedDocumentTypeId);
+        vocabularies = await VocabularyService.ListAsync();
+        basicFields = [.. await BasicFieldLayoutService.GetAsync()];
+    }
+
+    private async Task OnLineageChangedAsync(int? documentTypeId)
+    {
+        selectedDocumentTypeId = documentTypeId;
+        errorMessage = null;
+        await ReloadAsync();
+    }
+
+    private sealed record FormLineageOption(int? DocumentTypeId, string Name);
+
+    private async Task MoveBasicFieldAsync(BasicFieldLayout basicField, bool up)
+    {
+        var index = basicFields.IndexOf(basicField);
+        var otherIndex = up ? index - 1 : index + 1;
+        if (otherIndex < 0 || otherIndex >= basicFields.Count)
+        {
+            return;
+        }
+
+        (basicFields[index], basicFields[otherIndex]) = (basicFields[otherIndex], basicFields[index]);
+        await SaveBasicFieldsAsync();
+    }
+
+    private Task SetBasicFieldSpanAsync(BasicFieldLayout basicField, int columnSpan)
+    {
+        basicField.ColumnSpan = columnSpan;
+        return SaveBasicFieldsAsync();
+    }
+
+    private Task SetBasicFieldVisibleAsync(BasicFieldLayout basicField, bool isVisible)
+    {
+        basicField.IsVisible = isVisible;
+        return SaveBasicFieldsAsync();
+    }
+
+    private async Task SaveBasicFieldsAsync()
+    {
+        for (var index = 0; index < basicFields.Count; index++)
+        {
+            basicFields[index].DisplayOrder = index;
+        }
+
+        await BasicFieldLayoutService.SaveAsync(basicFields);
+        basicFields = [.. await BasicFieldLayoutService.GetAsync()];
+    }
+
+    private void StartNewField()
+    {
+        editIsNew = true;
+        editOriginal = null;
+        editModel = new FieldDefinition { Key = string.Empty, LabelEl = string.Empty, ColumnSpan = 2 };
+        ResetMappingState();
+        editVisible = true;
+    }
+
+    private async Task StartEditFieldAsync(FieldDefinition field)
+    {
+        editIsNew = false;
+        editOriginal = field;
+        editModel = new FieldDefinition
+        {
+            Id = field.Id,
+            Key = field.Key,
+            LabelEl = field.LabelEl,
+            LabelEn = field.LabelEn,
+            FieldType = field.FieldType,
+            GroupName = field.GroupName,
+            GroupNameEn = field.GroupNameEn,
+            ColumnSpan = field.ColumnSpan,
+            IsRequired = field.IsRequired,
+            IsSearchable = field.IsSearchable,
+            VocabularyId = field.VocabularyId,
+        };
+        await LoadMappingStateAsync(field.Key);
+        editVisible = true;
+    }
+
+    private async Task LoadMappingStateAsync(string sourceKey)
+    {
+        var mapping = publishingTarget is null ? null : await FieldMappingService.GetAsync(sourceKey);
+        editingIsMapped = mapping is not null;
+        editingSelectedProperty = mapping is null ? null : propertyOptions.FirstOrDefault(p => string.Equals(p.PropertyId, mapping.TargetPropertyId, StringComparison.Ordinal));
+        editingSelectedPropertyId = editingSelectedProperty?.PropertyId;
+        editingValueType = mapping?.ValueType ?? PublishingValueType.Literal;
+        editingLanguage = mapping?.Language;
+        editingMultiValueStrategy = mapping?.MultiValueStrategy ?? MultiValueStrategy.SeparateValues;
+    }
+
+    private void OnSelectedPropertyChanged(string? propertyId)
+    {
+        editingSelectedPropertyId = propertyId;
+        editingSelectedProperty = propertyId is null ? null : propertyOptions.FirstOrDefault(p => string.Equals(p.PropertyId, propertyId, StringComparison.Ordinal));
+    }
+
+    private void ResetMappingState()
+    {
+        editingIsMapped = false;
+        editingSelectedProperty = null;
+        editingSelectedPropertyId = null;
+        editingValueType = PublishingValueType.Literal;
+        editingLanguage = null;
+        editingMultiValueStrategy = MultiValueStrategy.SeparateValues;
+    }
+
+    private async Task SaveFieldAsync()
+    {
+        errorMessage = null;
+
+        if (publishingTarget is not null && editModel.FieldType != FieldType.Files && editingIsMapped && editingSelectedProperty is null)
+        {
+            errorMessage = L["PublishingPropertyRequiredError"];
+            return;
+        }
+
+        try
+        {
+            if (editIsNew)
+            {
+                await FormTemplateService.AddFieldAsync(draft!.Id, editModel);
+            }
+            else if (editOriginal is not null)
+            {
+                if (editModel.FieldType != editOriginal.FieldType)
+                {
+                    await FormTemplateService.ChangeFieldTypeAsync(editOriginal.Id, editModel.FieldType);
+                }
+
+                await FormTemplateService.UpdateFieldAsync(editOriginal.Id, f =>
+                {
+                    f.LabelEl = editModel.LabelEl;
+                    f.LabelEn = editModel.LabelEn;
+                    f.GroupName = editModel.GroupName;
+                    f.GroupNameEn = editModel.GroupNameEn;
+                    f.ColumnSpan = editModel.ColumnSpan;
+                    f.IsRequired = editModel.IsRequired;
+                    f.IsSearchable = editModel.IsSearchable;
+                    f.VocabularyId = editModel.VocabularyId;
+                });
+            }
+
+            if (publishingTarget is not null && editModel.FieldType != FieldType.Files)
+            {
+                if (editingIsMapped && editingSelectedProperty is not null)
+                {
+                    string? customVocabId = null;
+                    if (editingValueType == PublishingValueType.CustomVocab && editModel.VocabularyId is int vocabularyId)
+                    {
+                        customVocabId = vocabularies.FirstOrDefault(v => v.Id == vocabularyId)?.ExternalId;
+                    }
+
+                    await FieldMappingService.SetAsync(editModel.Key, editingSelectedProperty, editingValueType, customVocabId, editingLanguage, editingMultiValueStrategy);
+                }
+                else
+                {
+                    await FieldMappingService.ClearAsync(editModel.Key);
+                }
+            }
+
+            editVisible = false;
+            await ReloadAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private async Task MoveAsync(FieldDefinition field, bool up)
+    {
+        errorMessage = null;
+        var ordered = draft!.Fields.OrderBy(f => f.DisplayOrder).ToList();
+        var index = ordered.IndexOf(field);
+        var otherIndex = up ? index - 1 : index + 1;
+        if (otherIndex < 0 || otherIndex >= ordered.Count)
+        {
+            return;
+        }
+
+        try
+        {
+            await FormTemplateService.SwapFieldDisplayOrderAsync(field.Id, ordered[otherIndex].Id);
+            await ReloadAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private async Task ToggleDeprecatedAsync(FieldDefinition field)
+    {
+        errorMessage = null;
+        try
+        {
+            await FormTemplateService.SetFieldDeprecatedAsync(field.Id, !field.IsDeprecated);
+            await ReloadAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private async Task PublishAsync()
+    {
+        errorMessage = null;
+        try
+        {
+            await FormTemplateService.PublishAsync(draft!.Id);
+            await ReloadAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+}

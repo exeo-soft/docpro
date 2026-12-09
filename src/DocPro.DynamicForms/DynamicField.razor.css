@@ -1,0 +1,32 @@
+.dynamic-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+}
+
+.dynamic-field-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* Red caption on the label itself, not only an asterisk: on a template of thirty fields the user
+   needs to see which ones must be filled without reading every row. */
+.dynamic-field-label-required {
+    color: var(--govgr-error, #a4201f);
+}
+
+.dynamic-field-required-mark {
+    margin-inline-start: 0.15rem;
+}
+
+.dynamic-field-deprecated-badge {
+    align-self: flex-start;
+    font-size: 0.75rem;
+    color: var(--govgr-warning, #b35c00);
+}
+
+.dynamic-field-files-placeholder {
+    color: var(--govgr-border, #b1b4b6);
+    font-style: italic;
+}

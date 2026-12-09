@@ -1,0 +1,289 @@
+@page "/admin/users"
+@attribute [Authorize(Roles = DocProRoles.Administrator)]
+@rendermode DocProRenderModes.InteractiveServerNoPrerender
+@using DocPro.Data.Identity
+@using DocPro.Data.Projects
+@using DocPro.DynamicForms
+@inject IUserAdministrationService UserAdministrationService
+@inject IProjectAdministrationService ProjectAdministration
+@inject IStringLocalizer<Users> L
+
+<MudPageProviders />
+
+<PageHeader Title="@L["Title"]" Description="@L["Intro"]">
+    <Actions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="StartCreate">@L["NewUser"]</MudButton>
+    </Actions>
+</PageHeader>
+
+@if (errorMessage is not null)
+{
+    <div class="admin-alert admin-alert-error">@errorMessage</div>
+}
+
+@if (successMessage is not null)
+{
+    <div class="admin-alert admin-alert-success">@successMessage</div>
+}
+
+<MudTable Items="rows" Dense="true" Hover="true" Outlined="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh Style="width: 100px;"></MudTh>
+        <MudTh>@L["EmailColumn"]</MudTh>
+        <MudTh>@L["DisplayNameColumn"]</MudTh>
+        <MudTh>@L["RoleColumn"]</MudTh>
+        <MudTh>@L["ProjectsColumn"]</MudTh>
+        <MudTh>@L["StatusColumn"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd Class="admin-table-actions">
+            <GridAction Kind="GridActionKind.Edit" Text="@L["Edit"]" Click="() => StartEdit(context)" />
+            @if (!IsCurrentUser(context))
+            {
+                <GridAction Kind="@(context.IsDisabled ? GridActionKind.Enable : GridActionKind.Disable)"
+                            Text="@(context.IsDisabled ? L["Enable"] : L["Disable"])"
+                            Click="() => SetDisabledAsync(context, !context.IsDisabled)" />
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["EmailColumn"]">@context.Email</MudTd>
+        <MudTd DataLabel="@L["DisplayNameColumn"]">@context.DisplayName</MudTd>
+        <MudTd DataLabel="@L["RoleColumn"]">@RoleDisplay(context.Role)</MudTd>
+        <MudTd DataLabel="@L["ProjectsColumn"]">
+            @if (string.Equals(context.Role, DocProRoles.Administrator, StringComparison.Ordinal))
+            {
+                <span>@L["AllProjects"]</span>
+            }
+            else
+            {
+                <span>@string.Join(", ", projectOptions.Where(p => context.ProjectIds.Contains(p.Id)).Select(p => p.Name))</span>
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["StatusColumn"]">
+            @if (context.IsDisabled)
+            {
+                <span class="app-badge">@L["StatusDisabled"]</span>
+            }
+            else
+            {
+                <span class="app-badge app-badge-success">@L["StatusActive"]</span>
+            }
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>
+        <GridEmptyState Loading="!loaded" Text="@L["Empty"]">
+            <Actions>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="StartCreate">@L["NewUser"]</MudButton>
+            </Actions>
+        </GridEmptyState>
+    </NoRecordsContent>
+</MudTable>
+
+<MudDialog @bind-Visible="editVisible" Options="DialogOptions">
+    <TitleContent>@L["EditFormHeader"]</TitleContent>
+    <DialogContent>
+        <div class="admin-edit-dialog-body">
+            <MudTextField @bind-Value="editModel.Email" Label="@L["EmailColumn"]" ReadOnly="@(!editIsNew)" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField @bind-Value="editModel.DisplayName" Label="@L["DisplayNameColumn"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudSelect T="string" @bind-Value="editModel.Role" Label="@L["RoleColumn"]" Variant="Variant.Outlined" Margin="Margin.Dense">
+                @foreach (var role in roleOptions)
+                {
+                    <MudSelectItem T="string" Value="@role.Value">@role.Display</MudSelectItem>
+                }
+            </MudSelect>
+            @if (string.Equals(editModel.Role, DocProRoles.Cataloguer, StringComparison.Ordinal))
+            {
+                <MudSelect T="int"
+                           MultiSelection="true"
+                           Label="@L["ProjectsColumn"]"
+                           SelectedValues="editModel.ProjectIds"
+                           SelectedValuesChanged="@((IReadOnlyCollection<int> v) => editModel.ProjectIds = v)"
+                           ToStringFunc="ProjectDisplay"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense">
+                    @foreach (var project in projectOptions)
+                    {
+                        <MudSelectItem T="int" Value="@project.Id">@project.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            }
+            <MudTextField @bind-Value="editModel.NewPassword"
+                          Label="@L["PasswordColumn"]"
+                          InputType="InputType.Password"
+                          Placeholder="@(editIsNew ? L["PasswordPlaceholderNew"] : L["PasswordPlaceholderEdit"])"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CheckCircle" OnClick="SaveEditAsync">@L["Save"]</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="@(() => editVisible = false)">@L["Cancel"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private static readonly DialogOptions DialogOptions = new() { MaxWidth = MaxWidth.Small, FullWidth = true };
+
+    public sealed class UserRow
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string? DisplayName { get; set; }
+        public string Role { get; set; } = DocProRoles.Cataloguer;
+        public bool IsDisabled { get; set; }
+        public IReadOnlyCollection<int> ProjectIds { get; set; } = [];
+        public string? NewPassword { get; set; }
+    }
+
+    private sealed record RoleOption(string Value, string Display);
+    private sealed record ProjectOption(int Id, string Name);
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+
+    private bool loaded;
+    private List<UserRow> rows = [];
+    private IReadOnlyList<RoleOption> roleOptions = [];
+    private IReadOnlyList<ProjectOption> projectOptions = [];
+    private string? currentUserName;
+    private string? errorMessage;
+    private string? successMessage;
+
+    private bool editVisible;
+    private bool editIsNew;
+    private UserRow editModel = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        roleOptions =
+        [
+            new(DocProRoles.Cataloguer, L["RoleCataloguer"]),
+            new(DocProRoles.Administrator, L["RoleAdministrator"]),
+        ];
+
+        if (AuthenticationStateTask is not null)
+        {
+            var state = await AuthenticationStateTask;
+            currentUserName = state.User.Identity?.Name;
+        }
+
+        await ReloadAsync();
+        loaded = true;
+    }
+
+    private string ProjectDisplay(int projectId) =>
+        projectOptions.FirstOrDefault(p => p.Id == projectId)?.Name ?? string.Empty;
+
+    private async Task ReloadAsync()
+    {
+        projectOptions = [.. (await ProjectAdministration.ListAsync()).Select(p => new ProjectOption(p.Id, LocalizedText.Pick(p.Name, p.NameEn)))];
+        var memberships = await ProjectAdministration.GetMembershipsByUserAsync();
+        var users = await UserAdministrationService.ListAsync();
+        rows =
+        [
+            .. users.Select(u => new UserRow
+            {
+                Id = u.Id,
+                Email = u.Email,
+                DisplayName = u.DisplayName,
+                Role = u.Role.Length == 0 ? DocProRoles.Cataloguer : u.Role,
+                IsDisabled = u.IsDisabled,
+                ProjectIds = memberships.TryGetValue(u.Id, out var projectIds) ? projectIds : [],
+            })
+        ];
+    }
+
+    private bool IsCurrentUser(UserRow row) =>
+        currentUserName is not null && string.Equals(row.Email, currentUserName, StringComparison.OrdinalIgnoreCase);
+
+    private string RoleDisplay(string? role) =>
+        roleOptions.FirstOrDefault(o => string.Equals(o.Value, role, StringComparison.Ordinal))?.Display ?? role ?? string.Empty;
+
+    private void StartCreate()
+    {
+        editIsNew = true;
+        editModel = new UserRow();
+        editVisible = true;
+    }
+
+    private void StartEdit(UserRow row)
+    {
+        editIsNew = false;
+        editModel = new UserRow
+        {
+            Id = row.Id,
+            Email = row.Email,
+            DisplayName = row.DisplayName,
+            Role = row.Role,
+            IsDisabled = row.IsDisabled,
+            ProjectIds = [.. row.ProjectIds],
+        };
+        editVisible = true;
+    }
+
+    private async Task SaveEditAsync()
+    {
+        errorMessage = null;
+        successMessage = null;
+
+        UserAdministrationResult result;
+        if (editIsNew)
+        {
+            if (string.IsNullOrWhiteSpace(editModel.Email))
+            {
+                errorMessage = L["EmailRequiredError"];
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(editModel.NewPassword))
+            {
+                errorMessage = L["PasswordRequiredError"];
+                return;
+            }
+
+            result = await UserAdministrationService.CreateAsync(
+                editModel.Email.Trim(), editModel.DisplayName, editModel.Role, editModel.NewPassword);
+        }
+        else
+        {
+            result = await UserAdministrationService.UpdateAsync(editModel.Id, editModel.DisplayName, editModel.Role);
+
+            if (result.Succeeded && !string.IsNullOrWhiteSpace(editModel.NewPassword))
+            {
+                result = await UserAdministrationService.ResetPasswordAsync(editModel.Id, editModel.NewPassword);
+            }
+        }
+
+        if (!result.Succeeded)
+        {
+            errorMessage = string.Join(" ", result.Errors);
+            return;
+        }
+
+        var userId = editIsNew
+            ? (await UserAdministrationService.ListAsync()).Single(u => string.Equals(u.Email, editModel.Email.Trim(), StringComparison.OrdinalIgnoreCase)).Id
+            : editModel.Id;
+        await ProjectAdministration.SetProjectsOfUserAsync(
+            userId,
+            string.Equals(editModel.Role, DocProRoles.Cataloguer, StringComparison.Ordinal) ? [.. editModel.ProjectIds] : []);
+
+        editVisible = false;
+        successMessage = editIsNew ? L["CreatedMessage"] : L["UpdatedMessage"];
+        await ReloadAsync();
+    }
+
+    private async Task SetDisabledAsync(UserRow row, bool disabled)
+    {
+        errorMessage = null;
+        successMessage = null;
+
+        var result = await UserAdministrationService.SetDisabledAsync(row.Id, disabled);
+        if (!result.Succeeded)
+        {
+            errorMessage = string.Join(" ", result.Errors);
+            return;
+        }
+
+        successMessage = disabled ? L["DisabledMessage"] : L["EnabledMessage"];
+        await ReloadAsync();
+    }
+}

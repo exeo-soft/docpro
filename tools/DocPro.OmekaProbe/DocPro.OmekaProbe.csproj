@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Phase 0 spike of PLAN.md §10, as a runnable tool — the read-only half.
+
+    Deliberately NOT in DocPro.Template.slnx: it is a diagnostic against a live third-party
+    server, not part of the product, and nothing in src/ or tests/ depends on it.
+    Run `dotnet run` against it and pass the probe's own arguments last; see Program.cs usage.
+
+    It references DocPro.Publishing.OmekaS so the probes exercise the *real* OmekaApiClient and
+    OmekaSPublishingTarget code paths rather than a parallel reimplementation that could agree
+    with the target while both are wrong.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>DocPro.OmekaProbe</RootNamespace>
+    <!-- Console diagnostics: every literal here is developer output on a dev machine, never localized. -->
+    <NoWarn>$(NoWarn);CA1303;MA0004;MA0011</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DocPro.Publishing.OmekaS\DocPro.Publishing.OmekaS.csproj" />
+  </ItemGroup>
+
+</Project>

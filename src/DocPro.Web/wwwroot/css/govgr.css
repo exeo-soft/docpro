@@ -1,0 +1,29 @@
+/*
+  gov.gr look & feel tokens. The header (MainLayout/NavMenu) and buttons (app.css) are
+  built on these — see PLAN.md §10 Phase 1. These values are kept in sync with
+  Theming/GovGrTheme.cs.
+*/
+
+:root {
+    --govgr-primary: #003375;
+    --govgr-link: #1a4fa0;
+    --govgr-success: #1d7a3e;
+    --govgr-warning: #b35c00;
+    --govgr-error: #a4201f;
+    --govgr-border: #b1b4b6;
+    --govgr-surface: #f3f2f1;
+
+    /* gov.gr uses a yellow focus ring with a black underline. */
+    --govgr-focus: #fd0;
+    --govgr-focus-text: #0b0c0c;
+
+    /* Page shell: the header bar and the content article share the same centred track. */
+    --app-content-width: 1280px;
+    --app-gutter: 1.5rem;
+}
+
+:focus-visible {
+    outline: 3px solid var(--govgr-focus);
+    outline-offset: 0;
+    box-shadow: 0 2px 0 2px var(--govgr-focus-text);
+}

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Shared abstractions: Result, audit, guard clauses, TimeProvider helpers. Zero dependencies. -->
+  <PropertyGroup>
+    <IsEngineProject>true</IsEngineProject>
+  </PropertyGroup>
+
+</Project>

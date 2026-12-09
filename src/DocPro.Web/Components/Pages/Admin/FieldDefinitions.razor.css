@@ -1,0 +1,80 @@
+.fields-version-banner {
+    color: var(--govgr-primary);
+    font-weight: 600;
+}
+
+.fields-basic-note {
+    margin-bottom: 0.75rem;
+    opacity: 0.8;
+}
+
+/* .fields-publish-button lives in wwwroot/css/admin.css, and has to: it is handed to a DxButton
+   through CssClass, and CSS isolation would only match it on an element written in this file. */
+
+/* The preview tab's built-in fields. A deliberate copy of .entry-field-grid in
+   Documents/DocumentEntry.razor.css rather than a shared class: both are scoped stylesheets, so
+   neither can reach the other, and a preview that silently stopped matching the screen would be
+   worse than one that has to be kept in step on purpose. Same four columns, same horizontal-only
+   gap, same 640px fallback — change one, change both. */
+.fields-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 1rem;
+    align-items: start;
+}
+
+.fields-preview-span-1 {
+    grid-column: span 1;
+}
+
+.fields-preview-span-2 {
+    grid-column: span 2;
+}
+
+.fields-preview-span-3 {
+    grid-column: span 3;
+}
+
+.fields-preview-span-4 {
+    grid-column: span 4;
+}
+
+@media (max-width: 640px) {
+    .fields-preview-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    [class*="fields-preview-span-"] {
+        grid-column: auto;
+    }
+}
+
+.fields-preview-field {
+    margin-bottom: 0.75rem;
+}
+
+.fields-preview-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.fields-preview-label-required {
+    color: var(--govgr-error);
+}
+
+.fields-preview-required-mark {
+    margin-inline-start: 0.15rem;
+}
+
+.fields-lineage-picker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 32rem;
+    margin-bottom: 0.75rem;
+}
+
+ .fields-lineage-picker label {
+        width: 6rem;
+ }

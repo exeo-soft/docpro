@@ -1,0 +1,140 @@
+.app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.app-header {
+    background-color: var(--govgr-primary);
+    color: white;
+}
+
+/* The header bar spans the viewport, but its contents line up with the page content. */
+.app-header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    min-height: 3.5rem;
+    padding: 0.5rem var(--app-gutter);
+    max-width: var(--app-content-width);
+    margin-inline: auto;
+}
+
+.app-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: white;
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.app-brand-mark {
+    width: 1.6rem;
+    height: 1.6rem;
+    flex: none;
+}
+
+main {
+    flex: 1;
+}
+
+.content {
+    max-width: var(--app-content-width);
+    margin-inline: auto;
+    padding: 1.5rem var(--app-gutter) 3rem;
+}
+
+.app-footer {
+    border-top: 4px solid var(--govgr-primary);
+    background-color: var(--govgr-surface);
+    color: #505a5f;
+    font-size: 0.875rem;
+}
+
+.app-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    max-width: var(--app-content-width);
+    margin-inline: auto;
+    padding: 1rem var(--app-gutter);
+}
+
+/* Blazor's unhandled-error bar, in the gov.gr error colour instead of the template's light yellow. */
+#blazor-error-ui {
+    color-scheme: light only;
+    background: white;
+    color: #0b0c0c;
+    border-top: 5px solid var(--govgr-error);
+    bottom: 0;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.85rem 3rem 0.85rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+    font-weight: 600;
+}
+
+    #blazor-error-ui .reload {
+        margin-left: 0.75rem;
+        color: var(--govgr-link);
+        font-weight: 400;
+    }
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        display: inline-flex;
+        padding: 0.35rem;
+        color: inherit;
+        background: none;
+        border: none;
+        border-radius: 4px;
+    }
+
+        #blazor-error-ui .dismiss:hover {
+            background-color: var(--govgr-surface);
+        }
+
+        #blazor-error-ui .dismiss svg {
+            width: 1rem;
+            height: 1rem;
+        }
+
+/* ΕΛ / EN: two small links, the current language filled in. */
+.app-language {
+    display: inline-flex;
+    gap: 0.25rem;
+    margin-inline-start: auto;
+}
+
+.app-language a {
+    padding: 0.15rem 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 0.25rem;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.app-language a:hover,
+.app-language a:focus-visible {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.app-language a.is-active {
+    background-color: white;
+    color: var(--govgr-primary);
+}

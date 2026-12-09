@@ -1,0 +1,296 @@
+@using System.Globalization
+@using DocPro.Data.Cataloguing
+@implements IAsyncDisposable
+@inject IStringLocalizer<MediaViewer> L
+@inject IJSRuntime JS
+
+<div class="media-viewer">
+    @if (Files.Count > 1)
+    {
+        @* OrderedFiles re-sorts on every read, so it is materialised once per render and indexed
+           from here on — the position is what decides whether each move button is available. *@
+        var ordered = OrderedFiles;
+        <div class="page-rail">
+            @for (var i = 0; i < ordered.Count; i++)
+            {
+                var file = ordered[i];
+                var isFirst = i == 0;
+                var isLast = i == ordered.Count - 1;
+                @* A page number, not a picture: a preview per page meant decoding every full-size
+                   scan on the server, and the canvas beside the rail already shows the page. *@
+                <div class="page-rail-thumb @(file.Id == activeFileId ? "page-rail-thumb-active" : "")" title="@file.FileName" @onclick="() => SelectFile(file.Id)">
+                    <span class="page-rail-number">@(i + 1)</span>
+                    @if (IsPdf(file))
+                    {
+                        <span class="page-rail-icon">PDF</span>
+                    }
+                    @* Buttons, not links: these act on the page, and a disabled button is what tells
+                       the user the top page cannot move up — previously the click was simply
+                       swallowed, which read as a broken control. *@
+                    <div class="page-rail-actions">
+                        <button type="button" class="page-rail-move" title="@L["MoveUp"]" disabled="@(isFirst || !Enabled)"
+                                @onclick="() => MoveFileAsync(file.Id, up: true)" @onclick:stopPropagation="true">&uarr;</button>
+                        <button type="button" class="page-rail-move" title="@L["MoveDown"]" disabled="@(isLast || !Enabled)"
+                                @onclick="() => MoveFileAsync(file.Id, up: false)" @onclick:stopPropagation="true">&darr;</button>
+                    </div>
+                    @if (file.IngestState == IngestState.Failed)
+                    {
+                        @* Only the failure is worth a badge: "not ingested yet" is the normal state of
+                           every page of every draft, and marking those would be noise on every screen. *@
+                        <span class="page-rail-ingest-failed" title="@L["IngestFailed"]">!</span>
+                    }
+                </div>
+            }
+        </div>
+    }
+    <div class="viewer-canvas" @ref="canvas">
+        @if (ActiveFile is null)
+        {
+            <p class="viewer-empty">@L["NoFiles"]</p>
+        }
+        else
+        {
+            @if (IsPdf(ActiveFile))
+            {
+                <iframe class="viewer-pdf" src="/files/@ActiveFile.Id" title="@ActiveFile.FileName"></iframe>
+            }
+            else
+            {
+                @* The wrapper carries the drag offset (MediaViewer.razor.js); the image keeps zoom and
+                   rotation. Two elements because Blazor rewrites the image's style on every render. *@
+                <div class="viewer-pan @(zoom > 1.0 ? "viewer-pan-enabled" : "")">
+                    <img class="viewer-image" src="/files/@ActiveFile.Id" alt="@ActiveFile.FileName" style="@ImageStyle" draggable="false" />
+                </div>
+            }
+            <div class="viewer-controls">
+                @if (Files.Count > 1)
+                {
+                    <button type="button" @onclick="PreviousFile">&lsaquo;</button>
+                    <span>@(OrderedFiles.IndexOf(ActiveFile) + 1)/@Files.Count</span>
+                    <button type="button" @onclick="NextFile">&rsaquo;</button>
+                }
+                @if (!IsPdf(ActiveFile))
+                {
+                    <button type="button" @onclick="ZoomOut">&minus;</button>
+                    <button type="button" @onclick="ResetView">@L["FitZoom"]</button>
+                    <button type="button" @onclick="ZoomIn">+</button>
+                    <button type="button" @onclick="RotateLeft">&#8634;</button>
+                    <button type="button" @onclick="RotateRight">&#8635;</button>
+                }
+                <button type="button" disabled="@(!Enabled)" @onclick="DeleteActiveFileAsync">@L["Delete"]</button>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<DocumentFile> Files { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<IReadOnlyList<int>> ReorderRequested { get; set; }
+
+    [Parameter]
+    public EventCallback<int> DeleteRequested { get; set; }
+
+    /// <summary>
+    /// Off while the page is busy writing to the database (concurrent-save spec §4.1): delete and
+    /// move are writes too, and one clicked meanwhile would only queue behind it carrying a file
+    /// list that is about to change — the same file deleted twice, a move sending a page that is
+    /// already gone. Viewing (paging, zoom, rotation) is never affected.
+    /// </summary>
+    [Parameter]
+    public bool Enabled { get; set; } = true;
+
+    private int? activeFileId;
+
+    private ElementReference canvas;
+    private IJSObjectReference? module;
+    private IJSObjectReference? panHandle;
+
+    // Transient view-only state — rotation/zoom are a viewing aid, not persisted (PLAN.md's
+    // spec never asks for the record to remember a rotation across page loads).
+    private double zoom = 1.0;
+    private int rotation;
+
+    private List<DocumentFile> OrderedFiles => [.. Files.OrderBy(f => f.SortOrder)];
+
+    private DocumentFile? ActiveFile => OrderedFiles.SingleOrDefault(f => f.Id == activeFileId);
+
+    private string ImageStyle => $"transform: scale({zoom.ToString(CultureInfo.InvariantCulture)}) rotate({rotation}deg);";
+
+    protected override void OnParametersSet()
+    {
+        if (activeFileId is null || Files.All(f => f.Id != activeFileId))
+        {
+            activeFileId = OrderedFiles.FirstOrDefault()?.Id;
+            ResetView();
+        }
+    }
+
+    private void SelectFile(int fileId)
+    {
+        activeFileId = fileId;
+        ResetView();
+    }
+
+    // Public (not just event-bound) so DocumentEntry's keyboard-shortcut handlers can call these
+    // directly via @ref — a direct method call skips Blazor's automatic post-event-handler
+    // re-render, so each one calls StateHasChanged() itself.
+
+    public void PreviousFile()
+    {
+        var ordered = OrderedFiles;
+        var index = ordered.FindIndex(f => f.Id == activeFileId);
+        if (index > 0)
+        {
+            SelectFile(ordered[index - 1].Id);
+        }
+
+        StateHasChanged();
+    }
+
+    public void NextFile()
+    {
+        var ordered = OrderedFiles;
+        var index = ordered.FindIndex(f => f.Id == activeFileId);
+        if (index >= 0 && index < ordered.Count - 1)
+        {
+            SelectFile(ordered[index + 1].Id);
+        }
+
+        StateHasChanged();
+    }
+
+    public void ZoomIn()
+    {
+        zoom = Math.Min(4.0, zoom * 1.25);
+        StateHasChanged();
+    }
+
+    public void ZoomOut()
+    {
+        zoom = Math.Max(0.25, zoom / 1.25);
+        // Back at fit size or smaller the drag is off, so an offset left over from it would leave
+        // the page stuck off-centre with no way to move it back.
+        if (zoom <= 1.0)
+        {
+            _ = ResetPanAsync();
+        }
+
+        StateHasChanged();
+    }
+
+    public void ResetView()
+    {
+        zoom = 1.0;
+        rotation = 0;
+        _ = ResetPanAsync();
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            module = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Pages/Documents/MediaViewer.razor.js");
+            panHandle = await module.InvokeAsync<IJSObjectReference>("attachPan", canvas);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit went while the module loaded: nothing left to drag.
+        }
+    }
+
+    /// <summary>
+    /// Fire-and-forget from the view methods, which stay synchronous because DocumentEntry's
+    /// keyboard shortcuts call them directly. Before the module has loaded there is no offset yet.
+    /// </summary>
+    private async Task ResetPanAsync()
+    {
+        if (module is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await module.InvokeVoidAsync("resetPan", canvas);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (panHandle is not null)
+            {
+                await panHandle.InvokeVoidAsync("dispose");
+                await panHandle.DisposeAsync();
+            }
+
+            if (module is not null)
+            {
+                await module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is already gone, and its listeners with it.
+        }
+    }
+
+    public void RotateLeft()
+    {
+        rotation -= 90;
+        StateHasChanged();
+    }
+
+    public void RotateRight()
+    {
+        rotation += 90;
+        StateHasChanged();
+    }
+
+    /// <summary>A click already on its way when the buttons were disabled still lands here.</summary>
+    private async Task DeleteActiveFileAsync()
+    {
+        if (Enabled && ActiveFile is { } file)
+        {
+            await DeleteRequested.InvokeAsync(file.Id);
+        }
+    }
+
+    private async Task MoveFileAsync(int fileId, bool up)
+    {
+        if (!Enabled)
+        {
+            return;
+        }
+
+        var ordered = OrderedFiles.Select(f => f.Id).ToList();
+        var index = ordered.IndexOf(fileId);
+        var otherIndex = up ? index - 1 : index + 1;
+        if (otherIndex < 0 || otherIndex >= ordered.Count)
+        {
+            return;
+        }
+
+        (ordered[index], ordered[otherIndex]) = (ordered[otherIndex], ordered[index]);
+        await ReorderRequested.InvokeAsync(ordered);
+    }
+
+    private static bool IsPdf(DocumentFile file) =>
+        string.Equals(file.MimeType, "application/pdf", StringComparison.OrdinalIgnoreCase);
+}

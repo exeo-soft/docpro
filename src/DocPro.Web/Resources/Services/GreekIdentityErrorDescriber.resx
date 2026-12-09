@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+    <data name="DefaultError" xml:space="preserve">
+    <value>Παρουσιάστηκε άγνωστο σφάλμα.</value>
+  </data>
+  <data name="ConcurrencyFailure" xml:space="preserve">
+    <value>Τα στοιχεία άλλαξαν στο μεταξύ από άλλον χρήστη. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.</value>
+  </data>
+  <data name="PasswordMismatch" xml:space="preserve">
+    <value>Λανθασμένος κωδικός πρόσβασης.</value>
+  </data>
+  <data name="RecoveryCodeRedemptionFailed" xml:space="preserve">
+    <value>Ο κωδικός ανάκτησης δεν είναι έγκυρος.</value>
+  </data>
+  <data name="InvalidToken" xml:space="preserve">
+    <value>Μη έγκυρο διακριτικό.</value>
+  </data>
+  <data name="LoginAlreadyAssociated" xml:space="preserve">
+    <value>Αυτή η εξωτερική σύνδεση χρησιμοποιείται ήδη από άλλον χρήστη.</value>
+  </data>
+  <data name="InvalidUserName" xml:space="preserve">
+    <value>Το όνομα χρήστη «{0}» δεν είναι έγκυρο· επιτρέπονται μόνο γράμματα και ψηφία.</value>
+  </data>
+  <data name="InvalidEmail" xml:space="preserve">
+    <value>Η διεύθυνση email «{0}» δεν είναι έγκυρη.</value>
+  </data>
+  <data name="DuplicateUserName" xml:space="preserve">
+    <value>Το όνομα χρήστη «{0}» χρησιμοποιείται ήδη.</value>
+  </data>
+  <data name="DuplicateEmail" xml:space="preserve">
+    <value>Η διεύθυνση email «{0}» χρησιμοποιείται ήδη.</value>
+  </data>
+  <data name="InvalidRoleName" xml:space="preserve">
+    <value>Το όνομα ρόλου «{0}» δεν είναι έγκυρο.</value>
+  </data>
+  <data name="DuplicateRoleName" xml:space="preserve">
+    <value>Το όνομα ρόλου «{0}» χρησιμοποιείται ήδη.</value>
+  </data>
+  <data name="UserAlreadyHasPassword" xml:space="preserve">
+    <value>Ο χρήστης έχει ήδη κωδικό πρόσβασης.</value>
+  </data>
+  <data name="UserLockoutNotEnabled" xml:space="preserve">
+    <value>Το κλείδωμα λογαριασμού δεν είναι ενεργό για αυτόν τον χρήστη.</value>
+  </data>
+  <data name="UserAlreadyInRole" xml:space="preserve">
+    <value>Ο χρήστης έχει ήδη τον ρόλο «{0}».</value>
+  </data>
+  <data name="UserNotInRole" xml:space="preserve">
+    <value>Ο χρήστης δεν έχει τον ρόλο «{0}».</value>
+  </data>
+  <data name="PasswordTooShort" xml:space="preserve">
+    <value>Ο κωδικός πρόσβασης πρέπει να έχει τουλάχιστον {0} χαρακτήρες.</value>
+  </data>
+  <data name="PasswordRequiresUniqueChars" xml:space="preserve">
+    <value>Ο κωδικός πρόσβασης πρέπει να περιέχει τουλάχιστον {0} διαφορετικούς χαρακτήρες.</value>
+  </data>
+  <data name="PasswordRequiresNonAlphanumeric" xml:space="preserve">
+    <value>Ο κωδικός πρόσβασης πρέπει να περιέχει τουλάχιστον ένα σύμβολο (όχι γράμμα ή ψηφίο).</value>
+  </data>
+  <data name="PasswordRequiresDigit" xml:space="preserve">
+    <value>Ο κωδικός πρόσβασης πρέπει να περιέχει τουλάχιστον ένα ψηφίο ('0'-'9').</value>
+  </data>
+  <data name="PasswordRequiresLower" xml:space="preserve">
+    <value>Ο κωδικός πρόσβασης πρέπει να περιέχει τουλάχιστον ένα πεζό γράμμα ('a'-'z').</value>
+  </data>
+  <data name="PasswordRequiresUpper" xml:space="preserve">
+    <value>Ο κωδικός πρόσβασης πρέπει να περιέχει τουλάχιστον ένα κεφαλαίο γράμμα ('A'-'Z').</value>
+  </data>
+</root>

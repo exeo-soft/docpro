@@ -1,0 +1,14 @@
+graph TD
+    A["Φόρτωση Document<br/>(και soft-deleted)"] --> B{"Υπάρχει;<br/>Διαγραμμένο και όχι Unpublish;"}
+    B -- "δεν υπάρχει / διαγραμμένο" --> C["row = Completed"]
+    B -- "OK" --> D{"Publishable;<br/>(εκτός Unpublish)"}
+    D -- "όχι" --> E["Sync = NotPublishable<br/>row = Completed"]
+    D -- "ναι" --> F["Ανάγνωση RowVersion"]
+    F --> G{"Operation"}
+    G -- "IngestMedia" --> H["ExecuteMediaIngestAsync"]
+    G -- "Publish / Update / Unpublish" --> I["ExecuteOperationAsync"]
+    H --> J{"Επιτυχία;"}
+    I --> J
+    J -- "ναι, Publish/Update" --> K["RecordPushAsync"]
+    J -- "ναι, άλλο" --> L["row = Completed"]
+    J -- "όχι" --> M["Attempts++<br/>backoff ή Failed"]

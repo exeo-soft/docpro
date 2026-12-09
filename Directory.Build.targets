@@ -1,0 +1,28 @@
+<Project>
+
+  <!--
+    Enforces the boundary rule (PLAN.md §3.2).
+
+    Engine projects (IsEngineProject=true) are the NuGet package candidates.
+    They must not know about the UI, persistence or hosting.
+    If someone adds such a reference, the build breaks here instead of in six months.
+  -->
+  <Target Name="EnforceEngineBoundaries"
+          BeforeTargets="ResolveProjectReferences"
+          Condition="'$(IsEngineProject)' == 'true'">
+
+    <ItemGroup>
+      <_ForbiddenEngineRef Include="@(ProjectReference)"
+                           Condition="'%(Filename)' == 'DocPro.Web'
+                                   Or '%(Filename)' == 'DocPro.Data'
+                                   Or '%(Filename)' == 'DocPro.AppHost'
+                                   Or '%(Filename)' == 'DocPro.ServiceDefaults'
+                                   Or '%(Filename)' == 'DocPro.Database'" />
+    </ItemGroup>
+
+    <Error Condition="'@(_ForbiddenEngineRef)' != ''"
+           Code="DOCPRO0001"
+           Text="Boundary violation: engine project '$(MSBuildProjectName)' references '@(_ForbiddenEngineRef->'%(Filename)', ', ')'. Engine projects must not know about UI, persistence or hosting (PLAN.md §3.2)." />
+  </Target>
+
+</Project>

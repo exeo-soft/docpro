@@ -1,0 +1,145 @@
+@implements IDisposable
+
+@inject NavigationManager NavigationManager
+@inject LayoutProject LayoutProject
+@inject IStringLocalizer<NavMenu> L
+
+<nav class="app-nav">
+    <AuthorizeView>
+        <Authorized>
+            @if (current is not null)
+            {
+                @* The project's name is the way back to the project cards — there is no separate
+                   "change project" link. *@
+                <a class="app-nav-project" href="projects" title="@L["ChangeProjectLink"]">@current.Project.DisplayName</a>
+                <NavLink class="app-nav-link" href="@($"p/{current.Project.Slug}/documents")" Match="NavLinkMatch.All">
+                    @L["DocumentsLink"]
+                </NavLink>
+                <NavLink class="app-nav-link" href="@($"p/{current.Project.Slug}/documents/new")">
+                    @L["NewDocumentLink"]
+                </NavLink>
+            }
+            else
+            {
+                <NavLink class="app-nav-link" href="projects">@L["ProjectsLink"]</NavLink>
+            }
+        </Authorized>
+    </AuthorizeView>
+    <AuthorizeView Roles="@DocProRoles.Administrator">
+        <Authorized>
+            @*
+              <details> gives a keyboard-accessible dropdown with no JavaScript, which matters
+              because the layout renders statically — only the pages opt into InteractiveServer.
+              The shared name keeps one open at a time; NavMenu.razor.js only adds closing on an
+              outside click, Escape and navigation.
+            *@
+            @if (current is not null)
+            {
+                var projectAdmin = $"p/{current.Project.Slug}/admin";
+                <details class="app-nav-group" name="app-nav">
+                    <summary class="app-nav-link">@L["ProjectSettingsGroup"]</summary>
+                    <div class="app-nav-dropdown">
+                        <NavLink class="app-nav-link" href="@($"{projectAdmin}/fields")">@L["FieldsLink"]</NavLink>
+                        <NavLink class="app-nav-link" href="@($"{projectAdmin}/vocabularies")">@L["VocabulariesLink"]</NavLink>
+                        <NavLink class="app-nav-link" href="@($"{projectAdmin}/categories")">@L["CategoriesLink"]</NavLink>
+                        <NavLink class="app-nav-link" href="@($"{projectAdmin}/document-types")">@L["DocumentTypesLink"]</NavLink>
+                        <NavLink class="app-nav-link" href="@($"{projectAdmin}/storage")">@L["StorageLink"]</NavLink>
+                        @if (!current.PublishingEnabled)
+                        {
+                            @* The one publishing link that survives Disabled: without it there is no way
+                               left to switch Omeka on for this project (§6.4 step 1 lives on that page). *@
+                            <NavLink class="app-nav-link" href="@($"{projectAdmin}/publishing")">@L["PublishingGroup"]</NavLink>
+                        }
+                    </div>
+                </details>
+                @if (current.PublishingEnabled)
+                {
+                    @* PLAN.md §6.2: while Omeka is Disabled the publishing menu disappears entirely. *@
+                    <details class="app-nav-group" name="app-nav">
+                        <summary class="app-nav-link">@L["PublishingGroup"]</summary>
+                        <div class="app-nav-dropdown">
+                            <NavLink class="app-nav-link" href="@($"{projectAdmin}/publishing")">@L["PublishingLink"]</NavLink>
+                            <NavLink class="app-nav-link" href="@($"{projectAdmin}/sync")">@L["SyncLink"]</NavLink>
+                        </div>
+                    </details>
+                }
+            }
+            <details class="app-nav-group" name="app-nav">
+                <summary class="app-nav-link">@L["SystemGroup"]</summary>
+                <div class="app-nav-dropdown">
+                    <NavLink class="app-nav-link" href="admin/projects">@L["ProjectsAdminLink"]</NavLink>
+                    <NavLink class="app-nav-link" href="admin/users">@L["UsersLink"]</NavLink>
+                    <NavLink class="app-nav-link" href="admin/shortcuts">@L["ShortcutsLink"]</NavLink>
+                </div>
+            </details>
+        </Authorized>
+    </AuthorizeView>
+    <AuthorizeView>
+        <Authorized>
+            <details class="app-nav-group app-nav-group-end" name="app-nav">
+                <summary class="app-nav-link">
+                    @* Inline SVG rather than an emoji: emoji render differently on every OS, and currentColor
+                       keeps the glyph white on the blue bar. The icon library has no person glyph. *@
+                    <svg class="app-nav-avatar" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                        <circle cx="10" cy="6.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M3.5 17c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                    <span class="app-nav-username">@context.User.Identity?.Name</span>
+                </summary>
+                <div class="app-nav-dropdown">
+                    <NavLink class="app-nav-link" href="Account/Manage">@L["ManageAccountLink"]</NavLink>
+                    <form action="Account/Logout" method="post">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                        <button type="submit" class="app-nav-link app-nav-button">
+                            @L["LogOut"]
+                        </button>
+                    </form>
+                </div>
+            </details>
+        </Authorized>
+        <NotAuthorized>
+            <NavLink class="app-nav-link" href="Account/Login">
+                @L["LogIn"]
+            </NavLink>
+        </NotAuthorized>
+    </AuthorizeView>
+</nav>
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+
+    private string? currentUrl;
+    private LayoutProjectState? current;
+
+    protected override void OnInitialized()
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The header renders on every page, the login page included; an anonymous visitor never
+        // turns a database outage into a broken layout.
+        if (AuthenticationStateTask is null)
+        {
+            return;
+        }
+
+        var user = (await AuthenticationStateTask).User;
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            current = await LayoutProject.GetAsync(user);
+        }
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+        StateHasChanged();
+    }
+
+    public void Dispose() => NavigationManager.LocationChanged -= OnLocationChanged;
+}

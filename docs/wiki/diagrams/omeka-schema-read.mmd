@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant A as Admin (SchemaImport)
+    participant S as PublishingSchemaImportService
+    participant T as OmekaSPublishingTarget
+    participant O as Omeka S API
+
+    A->>S: LoadAsync / PreviewAsync / ApplyAsync
+    S->>T: ReadSchemaAsync()
+    loop σελίδες των 100 μέχρι κοντή σελίδα
+        T->>O: GET api/item_sets?page=n&per_page=100
+    end
+    T->>O: GET api/vocabularies (prefixes, π.χ. dcterms)
+    loop σελίδες
+        T->>O: GET api/properties?page=n
+    end
+    loop σελίδες
+        T->>O: GET api/resource_templates?page=n
+    end
+    loop σελίδες
+        T->>O: GET api/custom_vocabs?page=n
+    end
+    Note over T,O: Αν αποτύχει: GET api/custom_vocabs?per_page=1<br/>"does not support custom_vocabs" σημαίνει κανένα vocab
+    T-->>S: PublishingSchema (όλο ή τίποτα)
+    S->>S: SchemaImporter.Plan(local, schema, selection)
+    alt Apply
+        S->>S: 1 transaction, 2 SaveChanges
+        S->>S: Omeka:SchemaImportedAt = now
+    else Preview
+        S-->>A: SchemaImportReport (χωρίς αποθήκευση)
+    end

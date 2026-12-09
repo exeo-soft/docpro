@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Synchronisation</value>
+  </data>
+  <data name="FailedTitle" xml:space="preserve">
+    <value>Failed synchronisations</value>
+  </data>
+  <data name="FailedNone" xml:space="preserve">
+    <value>There are no failed synchronisations.</value>
+  </data>
+  <data name="ColumnDocumentId" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="ColumnTitle" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="ColumnOperation" xml:space="preserve">
+    <value>Operation</value>
+  </data>
+  <data name="ColumnAttempts" xml:space="preserve">
+    <value>Attempts</value>
+  </data>
+  <data name="ColumnLastError" xml:space="preserve">
+    <value>Last error</value>
+  </data>
+  <data name="ColumnCreatedAt" xml:space="preserve">
+    <value>Created</value>
+  </data>
+  <data name="RetryButton" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="RetryAllButton" xml:space="preserve">
+    <value>Retry all</value>
+  </data>
+  <data name="RetryQueued" xml:space="preserve">
+    <value>The synchronisation has been queued again.</value>
+  </data>
+  <data name="RetryNotFound" xml:space="preserve">
+    <value>The row was not found or is no longer failed.</value>
+  </data>
+  <data name="RetryAllQueued" xml:space="preserve">
+    <value>{0} synchronisations have been queued again.</value>
+  </data>
+  <data name="BackfillTitle" xml:space="preserve">
+    <value>Backfill</value>
+  </data>
+  <data name="BackfillDescription" xml:space="preserve">
+    <value>Queues every published record that has never been sent to the target — useful when publishing is switched on after the fact.</value>
+  </data>
+  <data name="BackfillButton" xml:space="preserve">
+    <value>Start backfill</value>
+  </data>
+  <data name="BackfillQueued" xml:space="preserve">
+    <value>{0} records have been queued.</value>
+  </data>
+  <data name="BackfillNothing" xml:space="preserve">
+    <value>There is nothing to backfill.</value>
+  </data>
+  <data name="MediaTitle" xml:space="preserve">
+    <value>Files on the target</value>
+  </data>
+  <data name="MediaDescription" xml:space="preserve">
+    <value>Upload progress for the files of records that already exist on the target. Draft files are not counted.</value>
+  </data>
+  <data name="MediaIngested" xml:space="preserve">
+    <value>{0} files uploaded.</value>
+  </data>
+  <data name="MediaPending" xml:space="preserve">
+    <value>{0} files pending.</value>
+  </data>
+  <data name="MediaFailed" xml:space="preserve">
+    <value>{0} files failed.</value>
+  </data>
+  <data name="ReconciliationTitle" xml:space="preserve">
+    <value>Reconciliation with the target</value>
+  </data>
+  <data name="ReconciliationDescription" xml:space="preserve">
+    <value>Checks nightly whether records we believe are published are still on the target. Report only — nothing is corrected automatically.</value>
+  </data>
+  <data name="ReconciliationNever" xml:space="preserve">
+    <value>No check has run yet.</value>
+  </data>
+  <data name="ReconciliationStartedAt" xml:space="preserve">
+    <value>Last check: {0}</value>
+  </data>
+  <data name="ReconciliationIncomplete" xml:space="preserve">
+    <value>The check did not finish.</value>
+  </data>
+  <data name="ReconciliationCounts" xml:space="preserve">
+    <value>Checked {0}: {1} missing, {2} of unknown status.</value>
+  </data>
+  <data name="ReconciliationRunButton" xml:space="preserve">
+    <value>Check now</value>
+  </data>
+  <data name="ReconciliationDone" xml:space="preserve">
+    <value>The check has finished.</value>
+  </data>
+  <data name="NotConfiguredError" xml:space="preserve">
+    <value>Publishing is not configured.</value>
+  </data>
+</root>

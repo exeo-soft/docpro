@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Έλεγχος ταυτότητας δύο παραγόντων</value>
+  </data>
+  <data name="Heading" xml:space="preserve">
+    <value>Έλεγχος ταυτότητας δύο παραγόντων (2FA)</value>
+  </data>
+  <data name="NoCodesLeft" xml:space="preserve">
+    <value>Δεν σας έχουν απομείνει κωδικοί ανάκτησης.</value>
+  </data>
+  <data name="NoCodesLeftBefore" xml:space="preserve">
+    <value>Πρέπει να</value>
+  </data>
+  <data name="GenerateNewCodesLink" xml:space="preserve">
+    <value>δημιουργήσετε νέους κωδικούς ανάκτησης</value>
+  </data>
+  <data name="NoCodesLeftAfter" xml:space="preserve">
+    <value>για να μπορείτε να συνδεθείτε με κωδικό ανάκτησης.</value>
+  </data>
+  <data name="OneCodeLeft" xml:space="preserve">
+    <value>Σας απομένει 1 κωδικός ανάκτησης.</value>
+  </data>
+  <data name="OneCodeLeftBefore" xml:space="preserve">
+    <value>Μπορείτε να</value>
+  </data>
+  <data name="FewCodesLeft" xml:space="preserve">
+    <value>Σας απομένουν {0} κωδικοί ανάκτησης.</value>
+  </data>
+  <data name="FewCodesLeftBefore" xml:space="preserve">
+    <value>Καλό θα ήταν να</value>
+  </data>
+  <data name="ForgetBrowser" xml:space="preserve">
+    <value>Να μην απομνημονεύεται αυτό το πρόγραμμα περιήγησης</value>
+  </data>
+  <data name="Disable2fa" xml:space="preserve">
+    <value>Απενεργοποίηση 2FA</value>
+  </data>
+  <data name="ResetRecoveryCodes" xml:space="preserve">
+    <value>Νέοι κωδικοί ανάκτησης</value>
+  </data>
+  <data name="AuthenticatorApp" xml:space="preserve">
+    <value>Εφαρμογή ελέγχου ταυτότητας</value>
+  </data>
+  <data name="AddAuthenticator" xml:space="preserve">
+    <value>Προσθήκη εφαρμογής ελέγχου ταυτότητας</value>
+  </data>
+  <data name="SetUpAuthenticator" xml:space="preserve">
+    <value>Ρύθμιση εφαρμογής ελέγχου ταυτότητας</value>
+  </data>
+  <data name="ResetAuthenticator" xml:space="preserve">
+    <value>Επαναφορά εφαρμογής ελέγχου ταυτότητας</value>
+  </data>
+  <data name="PolicyNotAccepted" xml:space="preserve">
+    <value>Δεν έχετε αποδεχτεί την πολιτική απορρήτου και cookies.</value>
+  </data>
+  <data name="PolicyNotAcceptedText" xml:space="preserve">
+    <value>Πρέπει να αποδεχτείτε την πολιτική για να ενεργοποιήσετε τον έλεγχο ταυτότητας δύο παραγόντων.</value>
+  </data>
+  <data name="BrowserForgotten" xml:space="preserve">
+    <value>Το τρέχον πρόγραμμα περιήγησης δεν απομνημονεύεται πλέον. Την επόμενη φορά που θα συνδεθείτε από αυτό θα σας ζητηθεί ο κωδικός 2FA.</value>
+  </data>
+</root>

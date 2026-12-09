@@ -1,0 +1,413 @@
+﻿@page "/p/{Slug}/documents"
+@inherits ProjectPageBase
+@attribute [Authorize]
+@rendermode DocProRenderModes.InteractiveServerNoPrerender
+@implements IDisposable
+@using System.Globalization
+@using DocPro.Data.Cataloguing
+@inject IDocumentService DocumentService
+@inject ICategoryService CategoryService
+@inject IDocumentTypeService DocumentTypeService
+@inject NavigationManager NavigationManager
+@inject IStringLocalizer<DocumentList> L
+
+<MudPageProviders />
+
+<PageHeader Title="@L["Title"]">
+    <Actions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="GoToNewDocument">@L["NewDocument"]</MudButton>
+    </Actions>
+</PageHeader>
+
+<div class="list-filter-bar">
+    <MudTextField T="string"
+                  Value="@titleFilter"
+                  ValueChanged="OnTitleFilterChanged"
+                  Immediate="true"
+                  Clearable="true"
+                  Label="@L["TitleColumn"]"
+                  Placeholder="@L["TitleFilterPlaceholder"]"
+                  Variant="Variant.Outlined"
+                  Margin="Margin.Dense" />
+
+    <MudSelect T="int?"
+               Value="categoryFilter"
+               ValueChanged="OnCategoryFilterChanged"
+               Clearable="true"
+               Label="@L["CategoryColumn"]"
+               Placeholder="@L["AllCategories"]"
+               Variant="Variant.Outlined"
+               Margin="Margin.Dense">
+        @foreach (var category in categories)
+        {
+            <MudSelectItem T="int?" Value="@category.Id">@category.DisplayName</MudSelectItem>
+        }
+    </MudSelect>
+
+    <MudSelect T="int?"
+               Value="subCategoryFilter"
+               ValueChanged="OnSubCategoryFilterChanged"
+               Clearable="true"
+               Label="@L["SubCategoryColumn"]"
+               Placeholder="@L["AllSubCategories"]"
+               Variant="Variant.Outlined"
+               Margin="Margin.Dense">
+        @foreach (var sub in SubCategoryOptions)
+        {
+            <MudSelectItem T="int?" Value="@sub.Id">@sub.Label</MudSelectItem>
+        }
+    </MudSelect>
+
+    <MudSelect T="int?"
+               Value="documentTypeFilter"
+               ValueChanged="OnDocumentTypeFilterChanged"
+               Clearable="true"
+               Label="@L["DocumentTypeColumn"]"
+               Placeholder="@L["AllDocumentTypes"]"
+               Variant="Variant.Outlined"
+               Margin="Margin.Dense">
+        @foreach (var docType in documentTypes)
+        {
+            <MudSelectItem T="int?" Value="@docType.Id">@docType.DisplayName</MudSelectItem>
+        }
+    </MudSelect>
+
+    <MudSelect T="DocumentStatus?"
+               Value="statusFilter"
+               ValueChanged="OnStatusFilterChanged"
+               Label="@L["StatusColumn"]"
+               Variant="Variant.Outlined"
+               Margin="Margin.Dense">
+        @foreach (var option in statusOptions)
+        {
+            <MudSelectItem T="DocumentStatus?" Value="@option.Value">@option.Label</MudSelectItem>
+        }
+    </MudSelect>
+
+    <MudDatePicker Date="@ToDateTime(documentationDateFilter)"
+                   DateChanged="OnDocumentationDateChangedAsync"
+                   Label="@L["DocumentationDateColumn"]"
+                   DateFormat="dd/MM/yyyy"
+                   Editable="true"
+                   Clearable="true"
+                   Variant="Variant.Outlined"
+                   Margin="Margin.Dense" />
+
+    <MudDatePicker Date="@ToDateTime(modifiedOnFilter)"
+                   DateChanged="OnModifiedOnChangedAsync"
+                   Label="@L["ModifiedAtColumn"]"
+                   DateFormat="dd/MM/yyyy"
+                   Editable="true"
+                   Clearable="true"
+                   Variant="Variant.Outlined"
+                   Margin="Margin.Dense" />
+</div>
+
+<MudTable Items="items" Dense="true" Hover="true" Outlined="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh Style="width: 100px;"></MudTh>
+        <MudTh>@L["TitleColumn"]</MudTh>
+        <MudTh>@L["CategoryColumn"]</MudTh>
+        <MudTh>@L["SubCategoryColumn"]</MudTh>
+        <MudTh>@L["DocumentTypeColumn"]</MudTh>
+        <MudTh Style="width: 120px;">@L["StatusColumn"]</MudTh>
+        <MudTh Style="width: 150px;">@L["SyncStateColumn"]</MudTh>
+        <MudTh Style="width: 130px;">@L["DocumentationDateColumn"]</MudTh>
+        <MudTh Style="width: 150px;">@L["ModifiedAtColumn"]</MudTh>
+        <MudTh Style="width: 80px; text-align: right;">@L["FileCountColumn"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd Class="admin-table-actions">
+            <GridAction Kind="GridActionKind.Open" Text="@L["Open"]" Href="@($"{ProjectBase}/documents/{context.Id}")" />
+            <GridAction Kind="GridActionKind.Delete" Text="@L["Delete"]" Click="() => StartDelete(context)" />
+        </MudTd>
+        <MudTd DataLabel="@L["TitleColumn"]">@context.Title</MudTd>
+        <MudTd DataLabel="@L["CategoryColumn"]">@context.CategoryName</MudTd>
+        <MudTd DataLabel="@L["SubCategoryColumn"]">@context.SubCategoryName</MudTd>
+        <MudTd DataLabel="@L["DocumentTypeColumn"]">@context.DocumentTypeName</MudTd>
+        <MudTd DataLabel="@L["StatusColumn"]">
+            @if (context.Status == DocumentStatus.Published)
+            {
+                <span class="app-badge app-badge-info">@L["StatusPublished"]</span>
+            }
+            else
+            {
+                <span class="app-badge">@L["StatusDraft"]</span>
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["SyncStateColumn"]">
+            <span class="app-badge @SyncStateBadgeClass(context.SyncState)">@L[$"SyncState{context.SyncState}"]</span>
+        </MudTd>
+        <MudTd DataLabel="@L["DocumentationDateColumn"]">@(context.DocumentationDate?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture))</MudTd>
+        <MudTd DataLabel="@L["ModifiedAtColumn"]">@context.ModifiedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)</MudTd>
+        <MudTd DataLabel="@L["FileCountColumn"]" Style="text-align: right;">@context.FileCount</MudTd>
+    </RowTemplate>
+    <NoRecordsContent>
+        @if (HasFilter)
+        {
+            <GridEmptyState Loading="!loaded" Text="@L["EmptyFiltered"]" />
+        }
+        else
+        {
+            <GridEmptyState Loading="!loaded" Text="@L["Empty"]">
+                <Actions>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="GoToNewDocument">@L["NewDocument"]</MudButton>
+                </Actions>
+            </GridEmptyState>
+        }
+    </NoRecordsContent>
+</MudTable>
+
+<MudDialog @bind-Visible="deleteVisible" Options="DialogOptions">
+    <TitleContent>@L["DeleteHeader"]</TitleContent>
+    <DialogContent>
+        @if (deleting is not null)
+        {
+            <p>@string.Format(CultureInfo.CurrentCulture, L["DeletePrompt"], deleting.Title)</p>
+            @if (deleting.SyncState != SyncState.NotSynced)
+            {
+                <p class="admin-alert admin-alert-error">@L["DeleteFromTargetWarning"]</p>
+            }
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick="DeleteAsync">@L["DeleteConfirm"]</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="@(() => deleteVisible = false)">@L["Cancel"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@if (totalCount > 0)
+{
+    <nav class="list-pager" aria-label="@L["PagerLabel"]">
+        <span class="list-pager-summary">@string.Format(L["PagerSummary"], startRow, endRow, totalCount)</span>
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.ChevronLeft" Disabled="@(pageIndex <= 1)" OnClick="PreviousPageAsync">@L["PreviousPage"]</MudButton>
+        <MudButton Variant="Variant.Outlined" EndIcon="@Icons.Material.Outlined.ChevronRight" Disabled="@(endRow >= totalCount)" OnClick="NextPageAsync">@L["NextPage"]</MudButton>
+    </nav>
+}
+
+@code {
+    private static readonly DialogOptions DialogOptions = new() { MaxWidth = MaxWidth.Small, FullWidth = true };
+
+    private sealed record StatusOption(DocumentStatus? Value, string Label);
+    private sealed record SubCategoryOption(int Id, string Label);
+
+    private List<DocumentSummary> items = [];
+    private IReadOnlyList<Category> categories = [];
+    private IReadOnlyList<DocumentType> documentTypes = [];
+    private List<StatusOption> statusOptions = [];
+
+    private string? titleFilter;
+    private int? categoryFilter;
+    private int? subCategoryFilter;
+    private DateOnly? documentationDateFilter;
+    private DateOnly? modifiedOnFilter;
+    private int? documentTypeFilter;
+    private DocumentStatus? statusFilter;
+
+    [SupplyParameterFromQuery(Name = "status")]
+    public string? StatusQuery { get; set; }
+
+    private const int PageSize = 20;
+    private int pageIndex = 1;
+    private int totalCount;
+    private CancellationTokenSource? filterCts;
+    private bool loaded;
+    private bool deleteVisible;
+    private DocumentSummary? deleting;
+    private bool deleteFromTarget;
+
+    private int startRow => totalCount == 0 ? 0 : ((pageIndex - 1) * PageSize) + 1;
+    private int endRow => Math.Min(pageIndex * PageSize, totalCount);
+
+    private bool HasFilter =>
+        !string.IsNullOrWhiteSpace(titleFilter) || categoryFilter is not null || subCategoryFilter is not null ||
+        documentTypeFilter is not null || statusFilter is not null || documentationDateFilter is not null || modifiedOnFilter is not null;
+
+    private IEnumerable<SubCategoryOption> SubCategoryOptions =>
+        categoryFilter is int categoryId
+            ? categories.Where(c => c.Id == categoryId)
+                .SelectMany(c => c.SubCategories.OrderBy(s => s.DisplayName, StringComparer.CurrentCulture))
+                .Select(s => new SubCategoryOption(s.Id, s.DisplayName))
+            : categories.OrderBy(c => c.DisplayName, StringComparer.CurrentCulture)
+                .SelectMany(c => c.SubCategories
+                    .OrderBy(s => s.DisplayName, StringComparer.CurrentCulture)
+                    .Select(s => new SubCategoryOption(s.Id, $"{c.DisplayName} › {s.DisplayName}")));
+
+    protected override async Task OnInitializedAsync()
+    {
+        categories = await CategoryService.ListAsync();
+        documentTypes = await DocumentTypeService.ListAsync();
+        statusOptions =
+        [
+            new StatusOption(null, L["AllStatuses"]),
+            new StatusOption(DocumentStatus.Draft, L["StatusDraft"]),
+            new StatusOption(DocumentStatus.Published, L["StatusPublished"]),
+        ];
+
+        if (Enum.TryParse<DocumentStatus>(StatusQuery, ignoreCase: true, out var status) && Enum.IsDefined(status))
+        {
+            statusFilter = status;
+        }
+
+        await LoadAsync();
+        loaded = true;
+    }
+
+    private static DateTime? ToDateTime(DateOnly? date) => date?.ToDateTime(TimeOnly.MinValue);
+
+    private static DateOnly? ToDateOnly(DateTime? date) => date is { } d ? DateOnly.FromDateTime(d) : null;
+
+    private async Task LoadAsync()
+    {
+        var criteria = new DocumentSearchCriteria(
+            titleFilter, categoryFilter, documentTypeFilter, statusFilter, subCategoryFilter, documentationDateFilter, modifiedOnFilter);
+        var result = await DocumentService.SearchAsync(criteria, pageIndex, PageSize);
+        items = [.. result.Items];
+        totalCount = result.TotalCount;
+    }
+
+    private void OnTitleFilterChanged(string? value)
+    {
+        titleFilter = value;
+        pageIndex = 1;
+        ScheduleFilterReload();
+    }
+
+    private void ScheduleFilterReload()
+    {
+        filterCts?.Cancel();
+        filterCts?.Dispose();
+        filterCts = new CancellationTokenSource();
+        _ = FilterAfterDelayAsync(filterCts.Token);
+    }
+
+    private async Task FilterAfterDelayAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(400), cancellationToken);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return;
+        }
+
+        await InvokeAsync(async () =>
+        {
+            await LoadAsync();
+            StateHasChanged();
+        });
+    }
+
+    private async Task OnCategoryFilterChanged(int? value)
+    {
+        categoryFilter = value;
+
+        if (subCategoryFilter is int subCategoryId && value is int categoryId &&
+            !categories.Any(c => c.Id == categoryId && c.SubCategories.Any(s => s.Id == subCategoryId)))
+        {
+            subCategoryFilter = null;
+        }
+
+        pageIndex = 1;
+        await LoadAsync();
+    }
+
+    private async Task OnSubCategoryFilterChanged(int? value)
+    {
+        subCategoryFilter = value;
+        pageIndex = 1;
+        await LoadAsync();
+    }
+
+    private Task OnDocumentationDateChangedAsync(DateTime? value) => OnDocumentationDateFilterChanged(ToDateOnly(value));
+
+    private async Task OnDocumentationDateFilterChanged(DateOnly? value)
+    {
+        documentationDateFilter = value;
+        pageIndex = 1;
+        await LoadAsync();
+    }
+
+    private Task OnModifiedOnChangedAsync(DateTime? value) => OnModifiedOnFilterChanged(ToDateOnly(value));
+
+    private async Task OnModifiedOnFilterChanged(DateOnly? value)
+    {
+        modifiedOnFilter = value;
+        pageIndex = 1;
+        await LoadAsync();
+    }
+
+    private async Task OnDocumentTypeFilterChanged(int? value)
+    {
+        documentTypeFilter = value;
+        pageIndex = 1;
+        await LoadAsync();
+    }
+
+    private async Task OnStatusFilterChanged(DocumentStatus? value)
+    {
+        statusFilter = value;
+        pageIndex = 1;
+        await LoadAsync();
+    }
+
+    private async Task PreviousPageAsync()
+    {
+        if (pageIndex > 1)
+        {
+            pageIndex--;
+            await LoadAsync();
+        }
+    }
+
+    private async Task NextPageAsync()
+    {
+        if (endRow < totalCount)
+        {
+            pageIndex++;
+            await LoadAsync();
+        }
+    }
+
+    private void StartDelete(DocumentSummary item)
+    {
+        deleting = item;
+        deleteFromTarget = true;
+        deleteVisible = true;
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (deleting is null)
+        {
+            return;
+        }
+
+        await DocumentService.DeleteAsync(deleting.Id, deleteFromTarget);
+        deleteVisible = false;
+        deleting = null;
+        await LoadAsync();
+    }
+
+    private void GoToNewDocument() => NavigationManager.NavigateTo($"{ProjectBase}/documents/new");
+
+    private static string SyncStateBadgeClass(SyncState state) => state switch
+    {
+        SyncState.Synced => "app-badge-success",
+        SyncState.Pending => "app-badge-warning",
+        SyncState.Failed => "app-badge-danger",
+        _ => string.Empty,
+    };
+
+    public void Dispose()
+    {
+        filterCts?.Cancel();
+        filterCts?.Dispose();
+    }
+}

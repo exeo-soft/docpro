@@ -1,0 +1,47 @@
+.login-page {
+    display: flex;
+    justify-content: center;
+    padding: 3rem 1rem;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 26rem;
+    padding: 2rem 2rem 1.5rem;
+    background-color: #fff;
+    border: 1px solid var(--govgr-border);
+    /* The gov.gr blue as a top rule ties the card to the header bar above it. */
+    border-top: 4px solid var(--govgr-primary);
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.login-brand {
+    margin: 0 0 1.25rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--govgr-primary);
+}
+
+.login-card h1 {
+    margin: 0 0 0.25rem;
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.login-subheading {
+    margin: 0 0 1.5rem;
+    color: #605e5c;
+}
+
+.login-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--govgr-border);
+    font-size: 0.9rem;
+}

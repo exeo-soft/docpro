@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Συγχρονισμός</value>
+  </data>
+  <data name="FailedTitle" xml:space="preserve">
+    <value>Αποτυχημένοι συγχρονισμοί</value>
+  </data>
+  <data name="FailedNone" xml:space="preserve">
+    <value>Δεν υπάρχουν αποτυχημένοι συγχρονισμοί.</value>
+  </data>
+  <data name="ColumnDocumentId" xml:space="preserve">
+    <value>Καταχώρηση</value>
+  </data>
+  <data name="ColumnTitle" xml:space="preserve">
+    <value>Τίτλος</value>
+  </data>
+  <data name="ColumnOperation" xml:space="preserve">
+    <value>Ενέργεια</value>
+  </data>
+  <data name="ColumnAttempts" xml:space="preserve">
+    <value>Προσπάθειες</value>
+  </data>
+  <data name="ColumnLastError" xml:space="preserve">
+    <value>Τελευταίο σφάλμα</value>
+  </data>
+  <data name="ColumnCreatedAt" xml:space="preserve">
+    <value>Δημιουργήθηκε</value>
+  </data>
+  <data name="RetryButton" xml:space="preserve">
+    <value>Επανάληψη</value>
+  </data>
+  <data name="RetryAllButton" xml:space="preserve">
+    <value>Επανάληψη όλων</value>
+  </data>
+  <data name="RetryQueued" xml:space="preserve">
+    <value>Ο συγχρονισμός μπήκε ξανά στην ουρά.</value>
+  </data>
+  <data name="RetryNotFound" xml:space="preserve">
+    <value>Η καταχώρηση δεν βρέθηκε ή δεν είναι πλέον αποτυχημένη.</value>
+  </data>
+  <data name="RetryAllQueued" xml:space="preserve">
+    <value>{0} συγχρονισμοί μπήκαν ξανά στην ουρά.</value>
+  </data>
+  <data name="BackfillTitle" xml:space="preserve">
+    <value>Backfill</value>
+  </data>
+  <data name="BackfillDescription" xml:space="preserve">
+    <value>Βάζει στην ουρά όσες δημοσιευμένες καταχωρήσεις δεν έχουν σταλεί ποτέ στον στόχο — χρήσιμο όταν η δημοσίευση ενεργοποιείται εκ των υστέρων.</value>
+  </data>
+  <data name="BackfillButton" xml:space="preserve">
+    <value>Έναρξη backfill</value>
+  </data>
+  <data name="BackfillQueued" xml:space="preserve">
+    <value>{0} καταχωρήσεις μπήκαν στην ουρά.</value>
+  </data>
+  <data name="BackfillNothing" xml:space="preserve">
+    <value>Δεν υπάρχει καμία καταχώρηση για backfill.</value>
+  </data>
+  <data name="MediaTitle" xml:space="preserve">
+    <value>Αρχεία στον στόχο</value>
+  </data>
+  <data name="MediaDescription" xml:space="preserve">
+    <value>Πρόοδος ανεβάσματος των αρχείων για τις καταχωρήσεις που υπάρχουν ήδη στον στόχο. Τα αρχεία των προσχεδίων δεν μετρώνται.</value>
+  </data>
+  <data name="MediaIngested" xml:space="preserve">
+    <value>{0} αρχεία ανέβηκαν.</value>
+  </data>
+  <data name="MediaPending" xml:space="preserve">
+    <value>{0} αρχεία σε εκκρεμότητα.</value>
+  </data>
+  <data name="MediaFailed" xml:space="preserve">
+    <value>{0} αρχεία απέτυχαν.</value>
+  </data>
+  <data name="ReconciliationTitle" xml:space="preserve">
+    <value>Αντιπαραβολή με τον στόχο</value>
+  </data>
+  <data name="ReconciliationDescription" xml:space="preserve">
+    <value>Ελέγχει νυχτερινά αν οι καταχωρήσεις που θεωρούμε δημοσιευμένες υπάρχουν ακόμα στον στόχο. Μόνο αναφορά — καμία αυτόματη διόρθωση.</value>
+  </data>
+  <data name="ReconciliationNever" xml:space="preserve">
+    <value>Δεν έχει γίνει ακόμα κανένας έλεγχος.</value>
+  </data>
+  <data name="ReconciliationStartedAt" xml:space="preserve">
+    <value>Τελευταίος έλεγχος: {0}</value>
+  </data>
+  <data name="ReconciliationIncomplete" xml:space="preserve">
+    <value>Ο έλεγχος δεν ολοκληρώθηκε.</value>
+  </data>
+  <data name="ReconciliationCounts" xml:space="preserve">
+    <value>Ελέγχθηκαν {0}: {1} λείπουν, {2} άγνωστης κατάστασης.</value>
+  </data>
+  <data name="ReconciliationRunButton" xml:space="preserve">
+    <value>Έλεγχος τώρα</value>
+  </data>
+  <data name="ReconciliationDone" xml:space="preserve">
+    <value>Ο έλεγχος ολοκληρώθηκε.</value>
+  </data>
+  <data name="NotConfiguredError" xml:space="preserve">
+    <value>Η δημοσίευση δεν είναι ρυθμισμένη.</value>
+  </data>
+</root>

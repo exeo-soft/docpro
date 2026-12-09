@@ -1,0 +1,182 @@
+@page "/p/{Slug}/admin/sync"
+@inherits ProjectPageBase
+@attribute [Authorize(Roles = DocProRoles.Administrator)]
+@rendermode DocProRenderModes.InteractiveServerNoPrerender
+@using System.Globalization
+@using DocPro.Data.Cataloguing
+@using DocPro.Data.Publishing
+@inject ISyncAdministrationService SyncAdministrationService
+@inject IReconciliationService ReconciliationService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IStringLocalizer<SyncAdministration> L
+
+<MudPageProviders />
+
+<PageHeader Title="@L["Title"]" />
+
+@if (statusMessage is not null)
+{
+    <div class="admin-alert">@statusMessage</div>
+}
+
+<h2>@L["FailedTitle"]</h2>
+
+@if (failed.Count == 0)
+{
+    <p>@L["FailedNone"]</p>
+}
+else
+{
+    <div class="sync-actions">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="busy" OnClick="RetryAllAsync">@L["RetryAllButton"]</MudButton>
+    </div>
+
+    <MudTable Items="failed" Dense="true" Hover="true" Outlined="true" Breakpoint="Breakpoint.Sm">
+        <HeaderContent>
+            <MudTh Style="width: 90px;">@L["ColumnDocumentId"]</MudTh>
+            <MudTh>@L["ColumnTitle"]</MudTh>
+            <MudTh>@L["ColumnLastError"]</MudTh>
+            <MudTh Style="width: 160px;">@L["ColumnCreatedAt"]</MudTh>
+            <MudTh Style="width: 120px;"></MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@L["ColumnDocumentId"]">@context.DocumentId</MudTd>
+            <MudTd DataLabel="@L["ColumnTitle"]">@context.DocumentTitle</MudTd>
+            <MudTd DataLabel="@L["ColumnLastError"]">@context.LastError</MudTd>
+            <MudTd DataLabel="@L["ColumnCreatedAt"]">@context.ModifiedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)</MudTd>
+            <MudTd>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Disabled="busy" OnClick="@(() => RetryAsync(context.DocumentId))">@L["RetryButton"]</MudButton>
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+}
+
+<h2>@L["BackfillTitle"]</h2>
+
+<p>@L["BackfillDescription"]</p>
+
+<div class="sync-actions">
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="busy" OnClick="BackfillAsync">@L["BackfillButton"]</MudButton>
+</div>
+
+<h2>@L["MediaTitle"]</h2>
+
+<p>@L["MediaDescription"]</p>
+
+<ul class="sync-summary">
+    <li>@L["MediaIngested", mediaSummary.Ingested]</li>
+    <li>@L["MediaPending", mediaSummary.Pending]</li>
+    <li>@L["MediaFailed", mediaSummary.Failed]</li>
+</ul>
+
+<h2>@L["ReconciliationTitle"]</h2>
+
+<p>@L["ReconciliationDescription"]</p>
+
+@if (latestRun is null)
+{
+    <p>@L["ReconciliationNever"]</p>
+}
+else
+{
+    <ul class="sync-summary">
+        <li>@L["ReconciliationStartedAt", latestRun.StartedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)]</li>
+        <li>
+            @if (latestRun.CompletedAt is null)
+            {
+                @L["ReconciliationIncomplete"]
+            }
+            else
+            {
+                @L["ReconciliationCounts", latestRun.CheckedCount, latestRun.MissingCount, latestRun.UnknownCount]
+            }
+        </li>
+    </ul>
+
+    @if (latestRun.Findings is not null)
+    {
+        <pre class="sync-findings">@latestRun.Findings</pre>
+    }
+}
+
+<div class="sync-actions">
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="busy" OnClick="RunReconciliationAsync">@L["ReconciliationRunButton"]</MudButton>
+</div>
+
+@code {
+    private IReadOnlyList<FailedSyncSummary> failed = [];
+    private ReconciliationRun? latestRun;
+    private MediaIngestSummary mediaSummary = new(0, 0, 0);
+    private string? statusMessage;
+    private bool busy;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        failed = await SyncAdministrationService.GetFailedAsync();
+        mediaSummary = await SyncAdministrationService.GetMediaIngestSummaryAsync();
+        latestRun = await ReconciliationService.GetLatestAsync();
+    }
+
+    private async Task RetryAsync(int documentId)
+    {
+        busy = true;
+        try
+        {
+            var succeeded = await SyncAdministrationService.RetryAsync(documentId);
+            statusMessage = succeeded ? L["RetryQueued"] : L["RetryNotFound"];
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task RetryAllAsync()
+    {
+        busy = true;
+        try
+        {
+            var count = await SyncAdministrationService.RetryAllAsync();
+            statusMessage = L["RetryAllQueued", count];
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task BackfillAsync()
+    {
+        busy = true;
+        try
+        {
+            var count = await SyncAdministrationService.BackfillAsync();
+            statusMessage = count == 0 ? L["BackfillNothing"] : L["BackfillQueued", count];
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task RunReconciliationAsync()
+    {
+        busy = true;
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var run = await ReconciliationService.RunAsync(authState.User.Identity?.Name);
+            statusMessage = run is null ? L["NotConfiguredError"] : L["ReconciliationDone"];
+            await LoadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Passkeys</value>
+  </data>
+  <data name="Heading" xml:space="preserve">
+    <value>Manage your passkeys</value>
+  </data>
+  <data name="UnnamedPasskey" xml:space="preserve">
+    <value>Unnamed passkey</value>
+  </data>
+  <data name="Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="RenameTooltip" xml:space="preserve">
+    <value>Rename this passkey</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DeleteTooltip" xml:space="preserve">
+    <value>Remove this passkey from your account</value>
+  </data>
+  <data name="NoPasskeys" xml:space="preserve">
+    <value>No passkeys are registered.</value>
+  </data>
+  <data name="MaxReachedText" xml:space="preserve">
+    <value>You have reached the maximum number of allowed passkeys. Please delete one before adding a new one.</value>
+  </data>
+  <data name="AddPasskey" xml:space="preserve">
+    <value>Add a new passkey</value>
+  </data>
+  <data name="ErrorPrefix" xml:space="preserve">
+    <value>Error: {0}</value>
+  </data>
+  <data name="NoBrowserPasskey" xml:space="preserve">
+    <value>Error: The browser did not provide a passkey.</value>
+  </data>
+  <data name="MaxReached" xml:space="preserve">
+    <value>Error: You have reached the maximum number of allowed passkeys.</value>
+  </data>
+  <data name="AttestationFailed" xml:space="preserve">
+    <value>Error: Could not add the passkey: {0}</value>
+  </data>
+  <data name="AddFailed" xml:space="preserve">
+    <value>Error: The passkey could not be added to your account.</value>
+  </data>
+  <data name="UnknownAction" xml:space="preserve">
+    <value>Error: Unknown action '{0}'.</value>
+  </data>
+  <data name="InvalidId" xml:space="preserve">
+    <value>Error: The specified passkey ID had an invalid format.</value>
+  </data>
+  <data name="DeleteFailed" xml:space="preserve">
+    <value>Error: The passkey could not be deleted.</value>
+  </data>
+  <data name="Deleted" xml:space="preserve">
+    <value>Passkey deleted successfully.</value>
+  </data>
+</root>

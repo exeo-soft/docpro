@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Επιλογή αρχείων από τον αποθηκευτικό χώρο</value>
+  </data>
+  <data name="RootFolder" xml:space="preserve">
+    <value>Αρχικός φάκελος</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Φόρτωση...</value>
+  </data>
+  <data name="EmptyFolder" xml:space="preserve">
+    <value>Ο φάκελος είναι κενός.</value>
+  </data>
+  <data name="NoSupportedFiles" xml:space="preserve">
+    <value>Δεν υπάρχουν αρχεία υποστηριζόμενου τύπου σε αυτόν τον φάκελο.</value>
+  </data>
+  <data name="AlreadyUsedHint" xml:space="preserve">
+    <value>ήδη στην #{0}</value>
+  </data>
+  <data name="AlreadyUsedNotice" xml:space="preserve">
+    <value>{0} αρχείο(α) του φακέλου χρησιμοποιούνται ήδη σε άλλη καταχώρηση και δεν μπορούν να επιλεγούν.</value>
+  </data>
+  <data name="SelectFolder" xml:space="preserve">
+    <value>Επιλογή όλων ({0})</value>
+  </data>
+  <data name="ClearFolder" xml:space="preserve">
+    <value>Καθαρισμός επιλογής φακέλου</value>
+  </data>
+  <data name="AttachButton" xml:space="preserve">
+    <value>Επισύναψη ({0})</value>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Άκυρο</value>
+  </data>
+  <data name="CannotBrowseError" xml:space="preserve">
+    <value>Ο ρυθμισμένος αποθηκευτικός χώρος δεν υποστηρίζει περιήγηση φακέλων.</value>
+  </data>
+  <data name="SizeBytes" xml:space="preserve">
+    <value>{0} B</value>
+  </data>
+  <data name="SizeKilobytes" xml:space="preserve">
+    <value>{0:N0} KB</value>
+  </data>
+  <data name="SizeMegabytes" xml:space="preserve">
+    <value>{0:N1} MB</value>
+  </data>
+  <data name="StorageNotConfigured" xml:space="preserve">
+    <value>Δεν έχει ρυθμιστεί ακόμη χώρος αποθήκευσης για αυτό το έργο.</value>
+  </data>
+  <data name="StorageNotConfiguredLink" xml:space="preserve">
+    <value>Ρύθμιση αποθήκευσης</value>
+  </data>
+</root>

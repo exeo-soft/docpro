@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="StatusDraft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="StatusPublished" xml:space="preserve">
+    <value>Published</value>
+  </data>
+  <data name="AutosaveSaved" xml:space="preserve">
+    <value>Saved {0}</value>
+  </data>
+  <data name="AutosaveUnsaved" xml:space="preserve">
+    <value>Unsaved</value>
+  </data>
+  <data name="BasicsGroup" xml:space="preserve">
+    <value>Basics</value>
+  </data>
+  <data name="TitleLabel" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="DuplicateHint" xml:space="preserve">
+    <value>⚠ Similar: #{0}</value>
+  </data>
+  <data name="DuplicateHintLink" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="CategoryLabel" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="SubCategoryLabel" xml:space="preserve">
+    <value>Subcategory</value>
+  </data>
+  <data name="DocumentTypeLabel" xml:space="preserve">
+    <value>Item type</value>
+  </data>
+  <data name="DocumentationDateLabel" xml:space="preserve">
+    <value>Documentation date</value>
+  </data>
+  <data name="ScanningDateLabel" xml:space="preserve">
+    <value>Scanning date</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="AddFilesButton" xml:space="preserve">
+    <value>Add files from a folder</value>
+  </data>
+  <data name="ValidationSummaryTitle" xml:space="preserve">
+    <value>Still outstanding before this record can be published:</value>
+  </data>
+  <data name="ValidationSummaryBlockedTitle" xml:space="preserve">
+    <value>This record cannot be published. Put the following right:</value>
+  </data>
+  <data name="ViolationRequired" xml:space="preserve">
+    <value>— required</value>
+  </data>
+  <data name="ViolationTooLong" xml:space="preserve">
+    <value>— at most {0} characters</value>
+  </data>
+  <data name="ViolationBelowMinimum" xml:space="preserve">
+    <value>— at least {0}</value>
+  </data>
+  <data name="ViolationAboveMaximum" xml:space="preserve">
+    <value>— at most {0}</value>
+  </data>
+  <data name="ViolationPatternMismatch" xml:space="preserve">
+    <value>— not in the required format</value>
+  </data>
+  <data name="SavedToast" xml:space="preserve">
+    <value>Record saved.</value>
+  </data>
+  <data name="PublishedToast" xml:space="preserve">
+    <value>Record published.</value>
+  </data>
+  <data name="PublishBlockedToast" xml:space="preserve">
+    <value>Saved as a draft — some fields need putting right before publishing.</value>
+  </data>
+  <data name="FilesAlreadyUsedToast" xml:space="preserve">
+    <value>{0} file(s) skipped: they are already used by another record.</value>
+  </data>
+  <data name="MissingRequiredFields" xml:space="preserve">
+    <value>{0} field(s) need putting right</value>
+  </data>
+  <data name="SyncStateLabel" xml:space="preserve">
+    <value>Sync status</value>
+  </data>
+  <data name="SyncStateNotSynced" xml:space="preserve">
+    <value>Not synced</value>
+  </data>
+  <data name="SyncStatePending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="SyncStateSynced" xml:space="preserve">
+    <value>Synced</value>
+  </data>
+  <data name="SyncStateNotPublishable" xml:space="preserve">
+    <value>Local schema — not published</value>
+  </data>
+  <data name="SyncStateFailed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="CopyButton" xml:space="preserve">
+    <value>Copy fields</value>
+  </data>
+  <data name="PasteButton" xml:space="preserve">
+    <value>Paste fields</value>
+  </data>
+  <data name="FieldsCopied" xml:space="preserve">
+    <value>Fields copied. Open another record and press “Paste fields”.</value>
+  </data>
+  <data name="FieldsPasted" xml:space="preserve">
+    <value>Fields pasted.</value>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="PublishButton" xml:space="preserve">
+    <value>Publish</value>
+  </data>
+  <data name="SaveAndNewButton" xml:space="preserve">
+    <value>Save &amp; New</value>
+  </data>
+  <data name="PublishAndNewButton" xml:space="preserve">
+    <value>Publish &amp; New</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="NoLookupsError" xml:space="preserve">
+    <value>There is no category or item type yet — an administrator must create at least one of each first.</value>
+  </data>
+  <data name="NotFoundError" xml:space="preserve">
+    <value>Record not found.</value>
+  </data>
+  <data name="NewRecordLabel" xml:space="preserve">
+    <value>New record</value>
+  </data>
+  <data name="NoPublishedTemplateError" xml:space="preserve">
+    <value>There is no published entry form yet — an administrator must publish one first.</value>
+  </data>
+  <data name="FilesInvalidSignatureToast" xml:space="preserve">
+    <value>{0} file(s) skipped: their contents do not match their extension — {1}</value>
+  </data>
+  <data name="FilesVerifyFailedError" xml:space="preserve">
+    <value>The files could not be checked before attaching: {0}</value>
+  </data>
+</root>

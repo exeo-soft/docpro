@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- IDocumentStorage + providers (LocalDisk, Smb/CIFS, Ftps, Sftp). -->
+  <PropertyGroup>
+    <IsEngineProject>true</IsEngineProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DocPro.Core\DocPro.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DocPro.Storage.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentFTP" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="SSH.NET" />
+  </ItemGroup>
+
+</Project>

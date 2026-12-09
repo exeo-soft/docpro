@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="StorageTitle" xml:space="preserve">
+    <value>File source</value>
+  </data>
+  <data name="StorageIntro" xml:space="preserve">
+    <value>Where the entry screen reads files (scans) from. Files are not copied — the record points at the file where it sits. When a record is published and Omeka S is configured, its files are uploaded there too.</value>
+  </data>
+  <data name="ProviderLabel" xml:space="preserve">
+    <value>Storage provider</value>
+  </data>
+  <data name="ProviderPlaceholder" xml:space="preserve">
+    <value>Select…</value>
+  </data>
+  <data name="ProviderLocalDisk" xml:space="preserve">
+    <value>Local disk</value>
+  </data>
+  <data name="ProviderSmb" xml:space="preserve">
+    <value>Network share (SMB/NAS)</value>
+  </data>
+  <data name="ProviderFtps" xml:space="preserve">
+    <value>FTPS</value>
+  </data>
+  <data name="ProviderChangedWarning" xml:space="preserve">
+    <value>⚠ You are changing the file source from '{0}'. Existing records point at files in the previous source and will not be readable through the new one.</value>
+  </data>
+  <data name="RootPathLabel" xml:space="preserve">
+    <value>Root folder</value>
+  </data>
+  <data name="RootPathHint" xml:space="preserve">
+    <value>E.g. C:\Scans or \\nas\share\scans. The account running the app must be able to read there.</value>
+  </data>
+  <data name="FtpsHostLabel" xml:space="preserve">
+    <value>Host</value>
+  </data>
+  <data name="FtpsPortLabel" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="FtpsUsernameLabel" xml:space="preserve">
+    <value>User name</value>
+  </data>
+  <data name="FtpsPasswordLabel" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="FtpsPasswordPlaceholder" xml:space="preserve">
+    <value>Leave blank to keep the stored password</value>
+  </data>
+  <data name="FtpsRemoteRootPathLabel" xml:space="preserve">
+    <value>Remote root folder</value>
+  </data>
+  <data name="FtpsAllowUntrustedLabel" xml:space="preserve">
+    <value>Accept untrusted certificate</value>
+  </data>
+  <data name="FtpsAllowUntrustedHint" xml:space="preserve">
+    <value>Only enable this for self-signed certificates on a controlled network.</value>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="TestStorageButton" xml:space="preserve">
+    <value>Test source</value>
+  </data>
+  <data name="TestConfiguredLabel" xml:space="preserve">
+    <value>Configuration resolved</value>
+  </data>
+<data name="TestCanReadLabel" xml:space="preserve">
+    <value>Read one file</value>
+  </data>
+<data name="SavedMessage" xml:space="preserve">
+    <value>Settings saved.</value>
+  </data>
+  <data name="ProviderRequiredError" xml:space="preserve">
+    <value>Choose a storage provider.</value>
+  </data>
+  <data name="RootPathRequiredError" xml:space="preserve">
+    <value>The root folder is required.</value>
+  </data>
+  <data name="UnsavedChangesTestError" xml:space="preserve">
+    <value>Save your changes first — the test uses the saved settings.</value>
+  </data>
+  <data name="FtpsRequiredError" xml:space="preserve">
+    <value>Host and user name are required.</value>
+  </data>
+  <data name="TestCanBrowseLabel" xml:space="preserve">
+    <value>Listed the root folder</value>
+  </data>
+  <data name="TestNoFileToReadHint" xml:space="preserve">
+    <value>The root folder holds no files, so reading was not tried.</value>
+  </data>
+  <data name="FtpsEncryptionLabel" xml:space="preserve">
+    <value>Encryption</value>
+  </data>
+  <data name="FtpsEncryptionExplicit" xml:space="preserve">
+    <value>Explicit FTP over TLS (usually port 21)</value>
+  </data>
+  <data name="FtpsEncryptionImplicit" xml:space="preserve">
+    <value>Implicit FTP over TLS (usually port 990)</value>
+  </data>
+  <data name="FtpsEncryptionHint" xml:space="preserve">
+    <value>Same as the 'Encryption' field in FileZilla's Site Manager. If the test times out, try the other one.</value>
+  </data>
+  <data name="ProviderSftp" xml:space="preserve">
+    <value>SFTP (SSH)</value>
+  </data>
+  <data name="SftpFingerprintLabel" xml:space="preserve">
+    <value>Server host key fingerprint (optional)</value>
+  </data>
+  <data name="SftpFingerprintHint" xml:space="preserve">
+    <value>E.g. SHA256:abc… — as FileZilla shows it for the server. When set, the connection is refused if the server presents any other key. Blank: any key is accepted.</value>
+  </data>
+  <data name="TestServerFingerprint" xml:space="preserve">
+    <value>Server host key: {0}</value>
+  </data>
+  <data name="StorageLocationLockedByLinkedFiles" xml:space="preserve">
+    <value>The provider and root folder cannot change: records in this project already have scans linked there.</value>
+  </data>
+  <data name="StorageConnectionChangedWithLinkedFiles" xml:space="preserve">
+    <value>The connection details changed while scans are linked. Make sure this is the same server — test the connection.</value>
+  </data>
+</root>

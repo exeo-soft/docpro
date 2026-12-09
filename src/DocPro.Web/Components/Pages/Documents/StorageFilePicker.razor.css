@@ -1,0 +1,108 @@
+.storage-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.storage-picker-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 600;
+}
+
+.storage-picker-crumb {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--govgr-link);
+    cursor: pointer;
+}
+
+    /* The last crumb is where we already are, so it is disabled — it should read as plain text
+       rather than as a link that does nothing. */
+    .storage-picker-crumb:disabled {
+        color: inherit;
+        cursor: default;
+    }
+
+.storage-picker-separator {
+    opacity: 0.7;
+}
+
+/* Capped rather than free-growing: a folder of a few hundred scans should scroll inside the
+   dialog instead of pushing its own footer buttons off the screen. */
+.storage-picker-list {
+    max-height: 22rem;
+    overflow-y: auto;
+    border: 1px solid var(--govgr-border);
+    border-radius: 4px;
+    padding: 0.25rem;
+}
+
+.storage-picker-folder,
+.storage-picker-file {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.35rem 0.5rem;
+    background: none;
+    border: none;
+    text-align: start;
+    cursor: pointer;
+}
+
+    .storage-picker-folder:hover,
+    .storage-picker-file:hover {
+        background-color: var(--govgr-surface);
+    }
+
+/* Shown, not hidden: a scan missing from the selection is a question the user will ask, and the
+   row with the record number on it is the answer. Greyed out and not a pointer, because there is
+   nothing to click. */
+.storage-picker-file-used {
+    opacity: 0.6;
+    cursor: default;
+}
+
+    .storage-picker-file-used:hover {
+        background: none;
+    }
+
+.storage-picker-file-used-hint {
+    color: var(--govgr-warning);
+    white-space: nowrap;
+}
+
+.storage-picker-used-notice {
+    margin: 0;
+    color: var(--govgr-warning);
+}
+
+.storage-picker-file-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.storage-picker-file-size {
+    opacity: 0.7;
+    white-space: nowrap;
+}
+
+.storage-picker-empty {
+    margin: 0.5rem;
+    opacity: 0.7;
+}
+
+.storage-picker-select-all {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--govgr-link);
+    cursor: pointer;
+    text-decoration: underline;
+}

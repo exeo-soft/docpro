@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Φόρμα καταχώρησης</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Φόρτωση...</value>
+  </data>
+  <data name="DraftVersionLabel" xml:space="preserve">
+    <value>Πρόχειρη έκδοση</value>
+  </data>
+  <data name="PublishedVersionLabel" xml:space="preserve">
+    <value>Τελευταία δημοσιευμένη έκδοση</value>
+  </data>
+  <data name="FieldsTab" xml:space="preserve">
+    <value>Πεδία</value>
+  </data>
+  <data name="BasicFieldsTab" xml:space="preserve">
+    <value>Βασικά πεδία</value>
+  </data>
+  <data name="BasicFieldsNote" xml:space="preserve">
+    <value>Τα βασικά πεδία της καταχώρησης δεν προστίθενται ούτε διαγράφονται· μπορείτε να αλλάξετε τη σειρά, το πλάτος και ποια εμφανίζονται. Οι αλλαγές ισχύουν αμέσως, χωρίς δημοσίευση προτύπου.</value>
+  </data>
+  <data name="BasicFieldColumn" xml:space="preserve">
+    <value>Πεδίο</value>
+  </data>
+  <data name="VisibleColumn" xml:space="preserve">
+    <value>Εμφάνιση</value>
+  </data>
+  <data name="BasicFieldTitle" xml:space="preserve">
+    <value>Τίτλος</value>
+  </data>
+  <data name="BasicFieldCategory" xml:space="preserve">
+    <value>Κατηγορία</value>
+  </data>
+  <data name="BasicFieldSubCategory" xml:space="preserve">
+    <value>Υποκατηγορία</value>
+  </data>
+  <data name="BasicFieldDocumentType" xml:space="preserve">
+    <value>Είδος τεκμηρίου</value>
+  </data>
+  <data name="BasicFieldDocumentationDate" xml:space="preserve">
+    <value>Ημερομηνία τεκμηρίωσης</value>
+  </data>
+  <data name="BasicFieldScanningDate" xml:space="preserve">
+    <value>Ημερομηνία ψηφιοποίησης</value>
+  </data>
+  <data name="BasicFieldLanguage" xml:space="preserve">
+    <value>Γλώσσα</value>
+  </data>
+  <data name="PreviewTab" xml:space="preserve">
+    <value>Προεπισκόπηση</value>
+  </data>
+  <data name="NewField" xml:space="preserve">
+    <value>Νέο πεδίο</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Επεξεργασία</value>
+  </data>
+  <data name="Reactivate" xml:space="preserve">
+    <value>Επανενεργοποίηση</value>
+  </data>
+  <data name="Deprecate" xml:space="preserve">
+    <value>Κατάργηση</value>
+  </data>
+  <data name="KeyColumn" xml:space="preserve">
+    <value>Κλειδί</value>
+  </data>
+  <data name="LabelElColumn" xml:space="preserve">
+    <value>Ετικέτα (Ελληνικά)</value>
+  </data>
+  <data name="LabelEnColumn" xml:space="preserve">
+    <value>Ετικέτα (Αγγλικά)</value>
+  </data>
+  <data name="FieldTypeColumn" xml:space="preserve">
+    <value>Τύπος πεδίου</value>
+  </data>
+  <data name="GroupColumn" xml:space="preserve">
+    <value>Ομάδα</value>
+  </data>
+  <data name="ColumnSpanColumn" xml:space="preserve">
+    <value>Πλάτος (1-4, το 4 πιάνει όλη τη γραμμή)</value>
+  </data>
+  <data name="RequiredColumn" xml:space="preserve">
+    <value>Υποχρεωτικό</value>
+  </data>
+  <data name="SearchableColumn" xml:space="preserve">
+    <value>Αναζητήσιμο</value>
+  </data>
+  <data name="DeprecatedColumn" xml:space="preserve">
+    <value>Καταργημένο</value>
+  </data>
+  <data name="VocabularyColumn" xml:space="preserve">
+    <value>Λίστα τιμών</value>
+  </data>
+  <data name="PublishButton" xml:space="preserve">
+    <value>Δημοσίευση</value>
+  </data>
+  <data name="PublishingMappedLabel" xml:space="preserve">
+    <value>Δημοσίευση σε property</value>
+  </data>
+  <data name="PublishingPropertyLabel" xml:space="preserve">
+    <value>Property</value>
+  </data>
+  <data name="PublishingValueTypeLabel" xml:space="preserve">
+    <value>Τύπος τιμής</value>
+  </data>
+  <data name="PublishingLanguageLabel" xml:space="preserve">
+    <value>Γλώσσα</value>
+  </data>
+  <data name="PublishingMultiValueStrategyLabel" xml:space="preserve">
+    <value>Πολλαπλές τιμές</value>
+  </data>
+  <data name="PublishingPropertyRequiredError" xml:space="preserve">
+    <value>Επιλέξτε ένα property ή απενεργοποιήστε τη Δημοσίευση σε property.</value>
+  </data>
+  <data name="EditFormHeader" xml:space="preserve">
+    <value>Πεδίο</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Άκυρο</value>
+  </data>
+  <data name="FormForLabel" xml:space="preserve">
+    <value>Φόρμα για</value>
+  </data>
+  <data name="SharedForm" xml:space="preserve">
+    <value>Κοινή φόρμα</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Μετακίνηση πάνω</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Μετακίνηση κάτω</value>
+  </data>
+  <data name="ColumnSpanShortColumn" xml:space="preserve">
+    <value>Πλάτος</value>
+  </data>
+  <data name="GroupEnColumn" xml:space="preserve">
+    <value>Ομάδα (αγγλικά)</value>
+  </data>
+</root>

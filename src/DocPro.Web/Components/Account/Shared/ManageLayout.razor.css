@@ -1,0 +1,39 @@
+/* Same heading treatment as PageHeader, so the account pages open like the rest of the app. */
+.manage-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--govgr-border);
+}
+
+    .manage-header h1 {
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: var(--govgr-primary);
+    }
+
+.manage-subheading {
+    margin: 0.35rem 0 0;
+    color: #505a5f;
+}
+
+.manage-layout ::deep h3 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--govgr-primary);
+}
+
+/* The side menu: gov.gr blue instead of Bootstrap's bright default. */
+.manage-layout ::deep .nav-pills .nav-link {
+    color: var(--govgr-link);
+    border-radius: 4px;
+}
+
+    .manage-layout ::deep .nav-pills .nav-link:hover {
+        background-color: var(--govgr-surface);
+    }
+
+    .manage-layout ::deep .nav-pills .nav-link.active {
+        color: white;
+        background-color: var(--govgr-primary);
+    }

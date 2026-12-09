@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Publishing (Omeka S)</value>
+  </data>
+  <data name="EnabledLabel" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="BaseUrlLabel" xml:space="preserve">
+    <value>API base URL</value>
+  </data>
+  <data name="KeyIdentityLabel" xml:space="preserve">
+    <value>Key identity</value>
+  </data>
+  <data name="KeyCredentialLabel" xml:space="preserve">
+    <value>Key credential</value>
+  </data>
+  <data name="KeyCredentialPlaceholder" xml:space="preserve">
+    <value>Leave blank to keep unchanged</value>
+  </data>
+  <data name="SaveButton" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="TestConnectionButton" xml:space="preserve">
+    <value>Test connection</value>
+  </data>
+  <data name="ReachableLabel" xml:space="preserve">
+    <value>Reachable</value>
+  </data>
+  <data name="AuthenticatedLabel" xml:space="preserve">
+    <value>Credentials</value>
+  </data>
+  <data name="CanWriteLabel" xml:space="preserve">
+    <value>Write access</value>
+  </data>
+  <data name="NotConfiguredError" xml:space="preserve">
+    <value>Save the connection settings first.</value>
+  </data>
+  <data name="DryRunTitle" xml:space="preserve">
+    <value>Dry run</value>
+  </data>
+  <data name="DryRunNoDocuments" xml:space="preserve">
+    <value>There are no records yet to test with.</value>
+  </data>
+  <data name="DryRunDocumentLabel" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="DryRunPreviewButton" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="DryRunTestPushButton" xml:space="preserve">
+    <value>Test push</value>
+  </data>
+  <data name="DryRunWarningsHeading" xml:space="preserve">
+    <value>Warnings:</value>
+  </data>
+  <data name="SchemaImportTitle" xml:space="preserve">
+    <value>Schema from the publishing target</value>
+  </data>
+  <data name="SchemaImportIntro" xml:space="preserve">
+    <value>Categories, vocabularies, document types and their forms are imported from Omeka S, which is the source of truth for the schema. You choose which item sets, templates and fields to import; anything no longer imported is retired — never deleted.</value>
+  </data>
+  <data name="SchemaNeverImported" xml:space="preserve">
+    <value>The schema has not been imported yet; no record is published until it is.</value>
+  </data>
+  <data name="SchemaImportedAt" xml:space="preserve">
+    <value>Last import: {0}</value>
+  </data>
+  <data name="SchemaPreviewButton" xml:space="preserve">
+    <value>Choose and import schema…</value>
+  </data>
+  <data name="SchemaRefreshButton" xml:space="preserve">
+    <value>Refresh schema</value>
+  </data>
+  <data name="PublishAsPublicLabel" xml:space="preserve">
+    <value>Public items</value>
+  </data>
+  <data name="PublishAsPublicHint" xml:space="preserve">
+    <value>When checked, records are published as public items in Omeka S, visible to everyone. Otherwise they go in as private and only Omeka S users can see them. The change applies to anything published or updated from now on.</value>
+  </data>
+  <data name="PublishingAddressLockedByPublishedRecords" xml:space="preserve">
+    <value>The Omeka S address cannot change: records in this project are already published there and their ids belong to that installation.</value>
+  </data>
+  <data name="PublishingAddressSharedWithAnotherProject" xml:space="preserve">
+    <value>Another project uses the same Omeka S address. Reconciliation will report that project's items as unknown.</value>
+  </data>
+</root>

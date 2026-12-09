@@ -1,0 +1,314 @@
+@using DocPro.Data.Cataloguing
+@using DocPro.Data.Storage
+@using DocPro.Storage
+@implements IAsyncDisposable
+@inject IDocumentStorageResolver StorageResolver
+@inject IDocumentService DocumentService
+@inject IStringLocalizer<StorageFilePicker> L
+
+<MudDialog Visible="Visible" VisibleChanged="OnPopupVisibleChangedAsync" Options="DialogOptions">
+    <TitleContent>@L["Title"]</TitleContent>
+    <DialogContent>
+        <div class="storage-picker">
+            @if (errorMessage is not null)
+            {
+                <div class="admin-alert admin-alert-error">@errorMessage</div>
+            }
+
+            @if (storageNotConfigured)
+            {
+                <div class="admin-alert admin-alert-error">
+                    @L["StorageNotConfigured"]
+                    <AuthorizeView Roles="@DocProRoles.Administrator" Context="authorized">
+                        <a href="@($"/p/{ProjectSlug}/admin/storage")">@L["StorageNotConfiguredLink"]</a>
+                    </AuthorizeView>
+                </div>
+            }
+
+            <div class="storage-picker-path">
+                <button type="button" class="storage-picker-crumb" disabled="@(currentFolder.Length == 0)" @onclick="@(() => NavigateToAsync(string.Empty))">@L["RootFolder"]</button>
+                @foreach (var crumb in Breadcrumbs())
+                {
+                    <span class="storage-picker-separator">/</span>
+                    <button type="button" class="storage-picker-crumb" disabled="@(crumb.Path == currentFolder)" @onclick="@(() => NavigateToAsync(crumb.Path))">@crumb.Name</button>
+                }
+            </div>
+
+            @if (isLoading)
+            {
+                <p>@L["Loading"]</p>
+            }
+            else
+            {
+                <div class="storage-picker-list">
+                    @foreach (var folder in folders)
+                    {
+                        <button type="button" class="storage-picker-folder" @onclick="@(() => NavigateToAsync(folder.RelativePath))">
+                            <span class="storage-picker-folder-icon">&#128193;</span>@folder.Name
+                        </button>
+                    }
+
+                    @if (files.Count == 0 && folders.Count == 0)
+                    {
+                        <p class="storage-picker-empty">@L["EmptyFolder"]</p>
+                    }
+                    else if (files.Count == 0)
+                    {
+                        <p class="storage-picker-empty">@L["NoSupportedFiles"]</p>
+                    }
+
+                    @foreach (var file in files)
+                    {
+                        var usedBy = UsedByDocumentId(file);
+                        <label class="storage-picker-file @(usedBy is null ? null : "storage-picker-file-used")">
+                            <input type="checkbox"
+                                   checked="@selected.ContainsKey(file.RelativePath)"
+                                   disabled="@(usedBy is not null)"
+                                   @onchange="@(e => ToggleFile(file, (bool)(e.Value ?? false)))" />
+                            <span class="storage-picker-file-name">@file.Name</span>
+                            @if (usedBy is int documentId)
+                            {
+                                <span class="storage-picker-file-used-hint">@string.Format(L["AlreadyUsedHint"], documentId)</span>
+                            }
+                            <span class="storage-picker-file-size">@FormatSize(file.SizeBytes)</span>
+                        </label>
+                    }
+                </div>
+
+                @if (usedCount > 0)
+                {
+                    <p class="storage-picker-used-notice">@string.Format(L["AlreadyUsedNotice"], usedCount)</p>
+                }
+
+                @if (SelectableFiles.Count > 0)
+                {
+                    <button type="button" class="storage-picker-select-all" @onclick="ToggleAllInFolder">
+                        @(AllInFolderSelected ? L["ClearFolder"] : string.Format(L["SelectFolder"], SelectableFiles.Count))
+                    </button>
+                }
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Disabled="@(selected.Count == 0)"
+                   OnClick="ConfirmAsync">@string.Format(L["AttachButton"], selected.Count)</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="CancelAsync">@L["CancelButton"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private static readonly DialogOptions DialogOptions = new()
+    {
+        MaxWidth = MaxWidth.Medium,
+        FullWidth = true,
+        BackdropClick = false,
+    };
+
+    [Parameter]
+    public bool Visible { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> VisibleChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> AllowedExtensions { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<IReadOnlyList<StorageBrowseEntry>> FilesSelected { get; set; }
+
+    [Parameter]
+    public string ProjectSlug { get; set; } = string.Empty;
+
+    private bool storageNotConfigured;
+    private readonly Dictionary<string, StorageBrowseEntry> selected = new(StringComparer.Ordinal);
+    private IDocumentStorage? storage;
+    private string currentFolder = string.Empty;
+    private List<StorageBrowseEntry> folders = [];
+    private List<StorageBrowseEntry> files = [];
+    private IReadOnlyDictionary<string, int> usedPaths = new Dictionary<string, int>(StringComparer.Ordinal);
+    private int usedCount;
+    private bool isLoading;
+    private bool wasVisible;
+    private string? errorMessage;
+
+    private int? UsedByDocumentId(StorageBrowseEntry file) =>
+        usedPaths.TryGetValue(file.RelativePath, out var documentId) ? documentId : null;
+
+    private List<StorageBrowseEntry> SelectableFiles => [.. files.Where(f => UsedByDocumentId(f) is null)];
+
+    private bool AllInFolderSelected
+    {
+        get
+        {
+            var selectable = SelectableFiles;
+            return selectable.Count > 0 && selectable.TrueForAll(f => selected.ContainsKey(f.RelativePath));
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Visible == wasVisible)
+        {
+            return;
+        }
+
+        wasVisible = Visible;
+        if (Visible)
+        {
+            selected.Clear();
+            currentFolder = string.Empty;
+            await LoadFolderAsync();
+        }
+        else
+        {
+            await ReleaseStorageAsync();
+        }
+    }
+
+    private IEnumerable<(string Name, string Path)> Breadcrumbs()
+    {
+        if (currentFolder.Length == 0)
+        {
+            yield break;
+        }
+
+        var path = string.Empty;
+        foreach (var segment in currentFolder.Split('/', StringSplitOptions.RemoveEmptyEntries))
+        {
+            path = path.Length == 0 ? segment : $"{path}/{segment}";
+            yield return (segment, path);
+        }
+    }
+
+    private async Task NavigateToAsync(string folderPath)
+    {
+        currentFolder = folderPath;
+        await LoadFolderAsync();
+    }
+
+    private async Task LoadFolderAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+        storageNotConfigured = false;
+        folders = [];
+        files = [];
+
+        try
+        {
+            storage ??= await StorageResolver.GetActiveAsync();
+
+            if (!storage.Capabilities.CanBrowse)
+            {
+                errorMessage = L["CannotBrowseError"];
+                return;
+            }
+
+            var entries = await storage.BrowseAsync(currentFolder);
+            folders = [.. entries.Where(e => e.IsFolder)];
+            files = [.. entries.Where(e => !e.IsFolder && IsAllowed(e.Name))];
+
+            usedPaths = await DocumentService.FindDocumentIdsByFilePathsAsync([.. files.Select(f => f.RelativePath)]);
+            usedCount = files.Count(f => usedPaths.ContainsKey(f.RelativePath));
+        }
+        catch (StorageNotConfiguredException)
+        {
+            storageNotConfigured = true;
+        }
+#pragma warning disable CA1031
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            errorMessage = ex.Message;
+        }
+#pragma warning restore CA1031
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private bool IsAllowed(string fileName) =>
+        AllowedExtensions.Contains(Path.GetExtension(fileName).ToLowerInvariant(), StringComparer.Ordinal);
+
+    private void ToggleFile(StorageBrowseEntry file, bool isChecked)
+    {
+        if (UsedByDocumentId(file) is not null)
+        {
+            return;
+        }
+
+        if (isChecked)
+        {
+            selected[file.RelativePath] = file;
+        }
+        else
+        {
+            selected.Remove(file.RelativePath);
+        }
+    }
+
+    private void ToggleAllInFolder()
+    {
+        var clearing = AllInFolderSelected;
+        foreach (var file in SelectableFiles)
+        {
+            if (clearing)
+            {
+                selected.Remove(file.RelativePath);
+            }
+            else
+            {
+                selected[file.RelativePath] = file;
+            }
+        }
+    }
+
+    private async Task ConfirmAsync()
+    {
+        var picked = selected.Values.OrderBy(f => f.RelativePath, StringComparer.Ordinal).ToList();
+        await SetVisibleAsync(false);
+        await FilesSelected.InvokeAsync(picked);
+    }
+
+    private Task CancelAsync() => SetVisibleAsync(false);
+
+    private Task OnPopupVisibleChangedAsync(bool visible) => visible ? Task.CompletedTask : SetVisibleAsync(false);
+
+    private async Task SetVisibleAsync(bool visible)
+    {
+        if (Visible == visible)
+        {
+            return;
+        }
+
+        Visible = visible;
+        wasVisible = visible;
+        if (!visible)
+        {
+            await ReleaseStorageAsync();
+        }
+
+        await VisibleChanged.InvokeAsync(visible);
+    }
+
+    private async Task ReleaseStorageAsync()
+    {
+        if (storage is not null)
+        {
+            await storage.DisposeAsync();
+            storage = null;
+        }
+    }
+
+    private string FormatSize(long? sizeBytes) => sizeBytes switch
+    {
+        null => string.Empty,
+        < 1024 => string.Format(L["SizeBytes"], sizeBytes),
+        < 1024 * 1024 => string.Format(L["SizeKilobytes"], sizeBytes.Value / 1024d),
+        _ => string.Format(L["SizeMegabytes"], sizeBytes.Value / (1024d * 1024d)),
+    };
+
+    public async ValueTask DisposeAsync() => await ReleaseStorageAsync();
+}

@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DocPro.AppHost/DocPro.AppHost.csproj" />
+    <Project Path="src/DocPro.Core/DocPro.Core.csproj" />
+    <Project Path="src/DocPro.Data/DocPro.Data.csproj" />
+    <Project Path="src/DocPro.DynamicForms/DocPro.DynamicForms.csproj" />
+    <Project Path="src/DocPro.Publishing.OmekaS/DocPro.Publishing.OmekaS.csproj" />
+    <Project Path="src/DocPro.Publishing/DocPro.Publishing.csproj" />
+    <Project Path="src/DocPro.ServiceDefaults/DocPro.ServiceDefaults.csproj" />
+    <Project Path="src/DocPro.Storage/DocPro.Storage.csproj" />
+    <Project Path="src/DocPro.Web/DocPro.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DocPro.Data.IntegrationTests/DocPro.Data.IntegrationTests.csproj" />
+    <Project Path="tests/DocPro.Data.Tests/DocPro.Data.Tests.csproj" />
+    <Project Path="tests/DocPro.DynamicForms.Tests/DocPro.DynamicForms.Tests.csproj" />
+    <Project Path="tests/DocPro.Publishing.OmekaS.Tests/DocPro.Publishing.OmekaS.Tests.csproj" />
+    <Project Path="tests/DocPro.Storage.Tests/DocPro.Storage.Tests.csproj" />
+    <Project Path="tests/DocPro.Web.Tests/DocPro.Web.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Entry form</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+  <data name="DraftVersionLabel" xml:space="preserve">
+    <value>Draft version</value>
+  </data>
+  <data name="PublishedVersionLabel" xml:space="preserve">
+    <value>Latest published version</value>
+  </data>
+  <data name="FieldsTab" xml:space="preserve">
+    <value>Fields</value>
+  </data>
+  <data name="BasicFieldsTab" xml:space="preserve">
+    <value>Basic fields</value>
+  </data>
+  <data name="BasicFieldsNote" xml:space="preserve">
+    <value>The record's basic fields cannot be added or deleted; you can change their order, their width and which of them are shown. Changes take effect immediately — no template publish needed.</value>
+  </data>
+  <data name="BasicFieldColumn" xml:space="preserve">
+    <value>Field</value>
+  </data>
+  <data name="VisibleColumn" xml:space="preserve">
+    <value>Shown</value>
+  </data>
+  <data name="BasicFieldTitle" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="BasicFieldCategory" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="BasicFieldSubCategory" xml:space="preserve">
+    <value>Subcategory</value>
+  </data>
+  <data name="BasicFieldDocumentType" xml:space="preserve">
+    <value>Item type</value>
+  </data>
+  <data name="BasicFieldDocumentationDate" xml:space="preserve">
+    <value>Documentation date</value>
+  </data>
+  <data name="BasicFieldScanningDate" xml:space="preserve">
+    <value>Scanning date</value>
+  </data>
+  <data name="BasicFieldLanguage" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="PreviewTab" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="NewField" xml:space="preserve">
+    <value>New field</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Reactivate" xml:space="preserve">
+    <value>Reactivate</value>
+  </data>
+  <data name="Deprecate" xml:space="preserve">
+    <value>Deprecate</value>
+  </data>
+  <data name="KeyColumn" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="LabelElColumn" xml:space="preserve">
+    <value>Label (Greek)</value>
+  </data>
+  <data name="LabelEnColumn" xml:space="preserve">
+    <value>Label (English)</value>
+  </data>
+  <data name="FieldTypeColumn" xml:space="preserve">
+    <value>Field type</value>
+  </data>
+  <data name="GroupColumn" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="ColumnSpanColumn" xml:space="preserve">
+    <value>Width (1-4, 4 fills the row)</value>
+  </data>
+  <data name="RequiredColumn" xml:space="preserve">
+    <value>Required</value>
+  </data>
+  <data name="SearchableColumn" xml:space="preserve">
+    <value>Searchable</value>
+  </data>
+  <data name="DeprecatedColumn" xml:space="preserve">
+    <value>Deprecated</value>
+  </data>
+  <data name="VocabularyColumn" xml:space="preserve">
+    <value>Value list</value>
+  </data>
+  <data name="PublishButton" xml:space="preserve">
+    <value>Publish</value>
+  </data>
+  <data name="PublishingMappedLabel" xml:space="preserve">
+    <value>Publish to property</value>
+  </data>
+  <data name="PublishingPropertyLabel" xml:space="preserve">
+    <value>Property</value>
+  </data>
+  <data name="PublishingValueTypeLabel" xml:space="preserve">
+    <value>Value type</value>
+  </data>
+  <data name="PublishingLanguageLabel" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="PublishingMultiValueStrategyLabel" xml:space="preserve">
+    <value>Multiple values</value>
+  </data>
+  <data name="PublishingPropertyRequiredError" xml:space="preserve">
+    <value>Pick a property, or turn off publishing for this field.</value>
+  </data>
+  <data name="EditFormHeader" xml:space="preserve">
+    <value>Field</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="FormForLabel" xml:space="preserve">
+    <value>Form for</value>
+  </data>
+  <data name="SharedForm" xml:space="preserve">
+    <value>Shared form (types without their own)</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="ColumnSpanShortColumn" xml:space="preserve">
+    <value>Width</value>
+  </data>
+  <data name="GroupEnColumn" xml:space="preserve">
+    <value>Group (English)</value>
+  </data>
+</root>

@@ -1,0 +1,20 @@
+/* Mirrors PublishingSettings.razor.css — the two admin pages are read as a pair, and scoped CSS
+   means the classes cannot simply be shared. */
+.sync-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.sync-summary {
+    list-style: none;
+    padding: 0;
+}
+
+.sync-findings {
+    background: var(--govgr-surface, #f5f5f5);
+    padding: 0.75rem;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}

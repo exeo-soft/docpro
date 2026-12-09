@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Ρύθμιση εφαρμογής ελέγχου ταυτότητας</value>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Για να χρησιμοποιήσετε εφαρμογή ελέγχου ταυτότητας, ακολουθήστε τα παρακάτω βήματα:</value>
+  </data>
+  <data name="DownloadMicrosoft" xml:space="preserve">
+    <value>Κατεβάστε μια εφαρμογή ελέγχου ταυτότητας δύο παραγόντων, όπως το Microsoft Authenticator για</value>
+  </data>
+  <data name="And" xml:space="preserve">
+    <value>και</value>
+  </data>
+  <data name="OrGoogle" xml:space="preserve">
+    <value>ή το Google Authenticator για</value>
+  </data>
+  <data name="ScanBefore" xml:space="preserve">
+    <value>Σαρώστε τον κωδικό QR ή πληκτρολογήστε αυτό το κλειδί</value>
+  </data>
+  <data name="ScanAfter" xml:space="preserve">
+    <value>στην εφαρμογή ελέγχου ταυτότητας. Τα κενά και τα πεζά/κεφαλαία δεν έχουν σημασία.</value>
+  </data>
+  <data name="QrLearnBefore" xml:space="preserve">
+    <value>Μάθετε πώς να</value>
+  </data>
+  <data name="QrLearnLink" xml:space="preserve">
+    <value>ενεργοποιήσετε τη δημιουργία κωδικού QR</value>
+  </data>
+  <data name="EnterCodeText" xml:space="preserve">
+    <value>Αφού σαρώσετε τον κωδικό QR ή πληκτρολογήσετε το παραπάνω κλειδί, η εφαρμογή ελέγχου ταυτότητας θα σας δώσει έναν μοναδικό κωδικό. Πληκτρολογήστε τον στο παρακάτω πεδίο επιβεβαίωσης.</value>
+  </data>
+  <data name="CodePlaceholder" xml:space="preserve">
+    <value>Πληκτρολογήστε τον κωδικό</value>
+  </data>
+  <data name="CodeLabel" xml:space="preserve">
+    <value>Κωδικός επαλήθευσης</value>
+  </data>
+  <data name="Verify" xml:space="preserve">
+    <value>Επαλήθευση</value>
+  </data>
+  <data name="InvalidCode" xml:space="preserve">
+    <value>Σφάλμα: Ο κωδικός επαλήθευσης δεν είναι έγκυρος.</value>
+  </data>
+  <data name="Verified" xml:space="preserve">
+    <value>Η εφαρμογή ελέγχου ταυτότητας επαληθεύτηκε.</value>
+  </data>
+</root>

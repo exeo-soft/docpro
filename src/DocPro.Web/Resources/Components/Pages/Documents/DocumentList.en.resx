@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title" xml:space="preserve">
+    <value>Records</value>
+  </data>
+  <data name="TitleFilterPlaceholder" xml:space="preserve">
+    <value>Search title…</value>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>All categories</value>
+  </data>
+  <data name="AllDocumentTypes" xml:space="preserve">
+    <value>All item types</value>
+  </data>
+  <data name="AllStatuses" xml:space="preserve">
+    <value>All statuses</value>
+  </data>
+  <data name="StatusDraft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="StatusPublished" xml:space="preserve">
+    <value>Published</value>
+  </data>
+  <data name="NewDocument" xml:space="preserve">
+    <value>New record</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="TitleColumn" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="CategoryColumn" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="SubCategoryColumn" xml:space="preserve">
+    <value>Subcategory</value>
+  </data>
+  <data name="DocumentTypeColumn" xml:space="preserve">
+    <value>Item type</value>
+  </data>
+  <data name="StatusColumn" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="DocumentationDateColumn" xml:space="preserve">
+    <value>Doc. date</value>
+  </data>
+  <data name="ModifiedAtColumn" xml:space="preserve">
+    <value>Modified</value>
+  </data>
+  <data name="FileCountColumn" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="PreviousPage" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="NextPage" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="PagerSummary" xml:space="preserve">
+    <value>Showing {0}–{1} of {2}</value>
+  </data>
+  <data name="SyncStateColumn" xml:space="preserve">
+    <value>Sync</value>
+  </data>
+  <data name="SyncStateNotSynced" xml:space="preserve">
+    <value>Not synced</value>
+  </data>
+  <data name="SyncStatePending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="SyncStateSynced" xml:space="preserve">
+    <value>Synced</value>
+  </data>
+  <data name="SyncStateNotPublishable" xml:space="preserve">
+    <value>Local schema</value>
+  </data>
+  <data name="SyncStateFailed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="DeleteHeader" xml:space="preserve">
+    <value>Delete record</value>
+  </data>
+  <data name="DeletePrompt" xml:space="preserve">
+    <value>Delete the record "{0}"?</value>
+  </data>
+  <data name="DeleteFromTarget" xml:space="preserve">
+    <value>Also delete from Omeka S</value>
+  </data>
+  <data name="DeleteFromTargetWarning" xml:space="preserve">
+    <value>The item will be permanently deleted from Omeka S, together with its files. This cannot be undone.</value>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>There are no documents yet.</value>
+  </data>
+  <data name="EmptyFiltered" xml:space="preserve">
+    <value>No documents match the filters.</value>
+  </data>
+  <data name="PagerLabel" xml:space="preserve">
+    <value>Pagination</value>
+  </data>
+  <data name="AllSubCategories" xml:space="preserve">
+    <value>All sub-categories</value>
+  </data>
+</root>

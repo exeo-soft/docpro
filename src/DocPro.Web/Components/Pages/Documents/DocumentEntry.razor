@@ -1,0 +1,1407 @@
+@page "/p/{Slug}/documents/new"
+@page "/p/{Slug}/documents/{Id:int}"
+@inherits ProjectPageBase
+@attribute [Authorize]
+@rendermode DocProRenderModes.InteractiveServerNoPrerender
+@implements IAsyncDisposable
+@using System.Globalization
+@using DocPro.Data.Cataloguing
+@using DocPro.Data.Metadata
+@using DocPro.Data.Projects
+@using DocPro.Core
+@using DocPro.Data.Shortcuts
+@using DocPro.Data.Storage
+@using DocPro.DynamicForms
+@using DocPro.Storage
+@using DocPro.Web.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@inject IDocumentService DocumentService
+@inject ICategoryService CategoryService
+@inject IDocumentTypeService DocumentTypeService
+@inject IFormSchemaProvider FormSchemaProvider
+@inject IProjectSettingsService ProjectSettings
+@inject IScanSignatureVerifier ScanSignatureVerifier
+@inject IShortcutService ShortcutService
+@inject DocumentClipboard Clipboard
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ISnackbar Snackbar
+@inject IStringLocalizer<DocumentEntry> L
+
+<MudPageProviders />
+
+<div class="entry-page">
+    @* Once per render: the error icon needs to know both whether to appear and what to list. *@
+    @{ var missingFields = CollectValidationIssues(); }
+
+    @if (errorMessage is not null)
+    {
+        <div class="admin-alert admin-alert-error">@errorMessage</div>
+    }
+
+    @if (document is not null && schema is not null)
+    {
+        <p class="entry-status-banner">
+            @(IsUnsavedNewRecord ? L["NewRecordLabel"] : $"#{document.Id}") &middot;
+            @(document.Status == DocumentStatus.Published ? L["StatusPublished"] : L["StatusDraft"]) &middot;
+            @(isDirty || IsUnsavedNewRecord ? L["AutosaveUnsaved"] : string.Format(L["AutosaveSaved"], lastSavedAt?.LocalDateTime.ToString("HH:mm") ?? "-"))
+            @if (document.Status == DocumentStatus.Published)
+            {
+                <span>&middot; @L["SyncStateLabel"]: @L[$"SyncState{document.Sync.State}"]</span>
+            }
+        </p>
+
+        <div class="entry-layout">
+            <div class="entry-viewer-pane">
+                @* Picks out of the configured storage instead of uploading from the workstation:
+                   the scans are already on the share, and attaching them by path is what keeps
+                   this from writing a second copy of every page. *@
+                @* Greyed out while a database operation runs, like the save buttons: an attach started
+                   then would only queue behind it (see EntryOperationGate). *@
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Outlined.FolderOpen"
+                           OnClick="@(() => filePickerVisible = true)"
+                           Disabled="@gate.ShowsBusy">@L["AddFilesButton"]</MudButton>
+                <StorageFilePicker @bind-Visible="filePickerVisible"
+                                   AllowedExtensions="AllowedExtensions"
+                                   FilesSelected="OnStorageFilesSelectedAsync"
+                                   ProjectSlug="@Project.Slug" />
+                <MediaViewer @ref="mediaViewer" Files="[.. document.Files]" ReorderRequested="OnReorderFilesAsync" DeleteRequested="OnDeleteFileRequestedAsync"
+                             Enabled="@(!gate.ShowsBusy)" />
+            </div>
+            <div class="entry-form-pane">
+                @* Actions at the top right of the form, on the same line as the first heading: that
+                   is where the eye lands after the last field of a short record, and it does not
+                   move when the form grows. Flat buttons (RenderStyleMode.Text) — six filled boxes
+                   in a row read as six warnings; here the glyph is the whole button. *@
+                <div class="entry-form-toolbar">
+                    <div class="entry-form-actions">
+                        @* One red icon, only while something is actually missing. Hover opens the
+                           list; clicking jumps to the first missing field, so the checklist stays
+                           actionable without having to aim at a popup that closes when the pointer
+                           leaves the icon. *@
+                        @if (missingFields.Count > 0)
+                        {
+                            var firstIssueAnchor = missingFields[0].Anchor;
+                            <span class="entry-validation-indicator"
+                                  @onmouseenter="@(() => validationPopupOpen = true)"
+                                  @onmouseleave="@(() => validationPopupOpen = false)">
+                                <MudIconButton Icon="@Icons.Material.Filled.Error"
+                                               Color="Color.Error"
+                                               OnClick="@(() => ScrollToFieldAsync(firstIssueAnchor))"
+                                               aria-label="@string.Format(L["MissingRequiredFields"], missingFields.Count)" />
+                                <MudPopover Open="validationPopupOpen"
+                                            AnchorOrigin="Origin.BottomRight"
+                                            TransformOrigin="Origin.TopRight"
+                                            Class="pa-3 entry-validation-flyout">
+                                    <p class="entry-validation-flyout-title">
+                                        @(publishBlocked ? L["ValidationSummaryBlockedTitle"] : L["ValidationSummaryTitle"])
+                                    </p>
+                                    <ul>
+                                        @foreach (var issue in missingFields)
+                                        {
+                                            <li>@issue.Label <span class="entry-validation-reason">@issue.Reason</span></li>
+                                        }
+                                    </ul>
+                                </MudPopover>
+                            </span>
+                        }
+                        <MudIconButton Icon="@Icons.Material.Outlined.ContentCopy"
+                                       Color="Color.Primary"
+                                       title="@L["CopyButton"]"
+                                       aria-label="@L["CopyButton"]"
+                                       OnClick="CopyFields" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.ContentPaste"
+                                       Color="Color.Primary"
+                                       title="@L["PasteButton"]"
+                                       aria-label="@L["PasteButton"]"
+                                       OnClick="PasteFieldsAsync"
+                                       Disabled="@(Clipboard.Get(currentUserName, Project.Id) is null)" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.Save"
+                                       Color="Color.Primary"
+                                       title="@L["SaveButton"]"
+                                       aria-label="@L["SaveButton"]"
+                                       OnClick="SaveAsync"
+                                       Disabled="@gate.ShowsBusy" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.Public"
+                                       Color="Color.Primary"
+                                       title="@L["PublishButton"]"
+                                       aria-label="@L["PublishButton"]"
+                                       OnClick="PublishAsync"
+                                       Disabled="@gate.ShowsBusy" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.NoteAdd"
+                                       Color="Color.Secondary"
+                                       title="@L["SaveAndNewButton"]"
+                                       aria-label="@L["SaveAndNewButton"]"
+                                       OnClick="SaveAndNewAsync"
+                                       Disabled="@gate.ShowsBusy" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.Publish"
+                                       Color="Color.Secondary"
+                                       title="@L["PublishAndNewButton"]"
+                                       aria-label="@L["PublishAndNewButton"]"
+                                       OnClick="PublishAndNewAsync"
+                                       Disabled="@gate.ShowsBusy" />
+                    </div>
+                </div>
+                @* One four-column grid rather than the two fixed groups this used to have: the
+                   admin sets the order and the width of each built-in field at /admin/fields, and
+                   an order that cannot cross a heading is not an order. Hidden fields are simply
+                   not rendered — the three a record cannot be published without cannot be hidden,
+                   so the validation summary always has something to link to. *@
+                <div class="entry-field-grid">
+                    @foreach (var basicField in schema.VisibleBuiltInFields)
+                    {
+                        <div class="entry-field entry-field-span-@basicField.ColumnSpan" id="@BasicFieldAnchor(basicField.Key)">
+                            <label class="entry-field-label @(basicField.IsRequired ? "entry-field-label-required" : null)">
+                                @L[$"{basicField.Key}Label"]
+                                @if (basicField.IsRequired)
+                                {
+                                    <span class="entry-required-mark" aria-hidden="true">*</span>
+                                }
+                            </label>
+                            @switch (basicField.Key)
+                            {
+                                case BasicFieldCatalog.Title:
+                                    <MudTextField T="string" Value="@document.Title" ValueChanged="OnTitleChanged" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                    break;
+                                case BasicFieldCatalog.Category:
+                                    <MudSelect T="int" Value="document.CategoryId" ValueChanged="OnCategoryChanged" Variant="Variant.Outlined" Margin="Margin.Dense">
+                                        @foreach (var cat in availableCategories)
+                                        {
+                                            <MudSelectItem T="int" Value="@cat.Id">@cat.DisplayName</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                    break;
+                                case BasicFieldCatalog.SubCategory:
+                                    <MudSelect T="int?" Value="document.SubCategoryId" ValueChanged="OnSubCategoryChanged" Clearable="true" Variant="Variant.Outlined" Margin="Margin.Dense">
+                                        @foreach (var sub in availableSubCategories)
+                                        {
+                                            <MudSelectItem T="int?" Value="@sub.Id">@sub.DisplayName</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                    break;
+                                case BasicFieldCatalog.DocumentType:
+                                    <MudSelect T="int" Value="document.DocumentTypeId" ValueChanged="OnDocumentTypeChangedAsync" Variant="Variant.Outlined" Margin="Margin.Dense">
+                                        @foreach (var docType in availableDocumentTypes)
+                                        {
+                                            <MudSelectItem T="int" Value="@docType.Id">@docType.DisplayName</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                    break;
+                                case BasicFieldCatalog.DocumentationDate:
+                                    <MudDatePicker Date="@ToDateTime(document.DocumentationDate)"
+                                                   DateChanged="@((DateTime? v) => OnDocumentationDateChanged(ToDateOnly(v)))"
+                                                   DateFormat="dd/MM/yyyy"
+                                                   Editable="true"
+                                                   Clearable="true"
+                                                   Variant="Variant.Outlined"
+                                                   Margin="Margin.Dense" />
+                                    break;
+                                case BasicFieldCatalog.ScanningDate:
+                                    <MudDatePicker Date="@ToDateTime(document.ScanningDate)"
+                                                   DateChanged="@((DateTime? v) => OnScanningDateChanged(ToDateOnly(v)))"
+                                                   DateFormat="dd/MM/yyyy"
+                                                   Editable="true"
+                                                   Clearable="true"
+                                                   Variant="Variant.Outlined"
+                                                   Margin="Margin.Dense" />
+                                    break;
+                                case BasicFieldCatalog.Language:
+                                    <MudTextField T="string" Value="@document.Language" ValueChanged="OnLanguageChanged" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                    break;
+                            }
+                        </div>
+
+                        @* Directly under the title it belongs to, wherever the admin has put it. *@
+                        @if (basicField.Key == BasicFieldCatalog.Title && duplicateOf is not null)
+                        {
+                            <div class="entry-duplicate-hint entry-field-span-4">
+                                @string.Format(L["DuplicateHint"], duplicateOf.Id)
+                                <a href="@($"{ProjectBase}/documents/{duplicateOf.Id}")">@L["DuplicateHintLink"]</a>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <DynamicForm Fields="schema.CustomFields" Values="formValues" ValueChanged="OnFieldValueChanged" />
+            </div>
+        </div>
+    }
+    else if (errorMessage is null)
+    {
+        <p>@L["Loading"]</p>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+
+    private Document? document;
+
+    /// <summary>
+    /// Every field of this record's form — built-in and admin-defined, in the order the admin put
+    /// them in — together with the rules that apply to them. The screen draws itself out of this
+    /// and nothing else, which is why there is no longer a template, a layout and a bag of
+    /// vocabulary terms to keep in step with each other here.
+    /// </summary>
+    private FormSchema? schema;
+
+    /// <summary>The classifications this instance offers, and the rules for combining them. Loaded
+    /// once per component; empty until <see cref="OnParametersSetAsync"/> has run.</summary>
+    private ClassificationCatalog catalog = new([], []);
+
+    private IReadOnlyList<Category> availableCategories = [];
+    private IReadOnlyList<DocumentType> availableDocumentTypes = [];
+    private IReadOnlyList<SubCategory> availableSubCategories = [];
+    private IReadOnlyDictionary<string, object?> formValues = new Dictionary<string, object?>();
+    private string? currentUserName;
+    private string? errorMessage;
+    private Document? duplicateOf;
+    private bool isDirty;
+    private DateTimeOffset? lastSavedAt;
+    private CancellationTokenSource? autosaveCts;
+    private CancellationTokenSource? duplicateCheckCts;
+    private MediaViewer? mediaViewer;
+    private bool filePickerVisible;
+    private IJSObjectReference? entryModule;
+    private DotNetObjectReference<DocumentEntry>? shortcutsRef;
+
+    /// <summary>
+    /// Every write this screen makes to the database — autosave, Save, Publish, the insert of a new
+    /// record, each attached file, removing and reordering scans — goes through here, one at a
+    /// time (concurrent-save spec §4.1). Without it they overlapped at every await: the autosave
+    /// firing during an attach inserted the new record a second time, and Save clicked during an
+    /// autosave failed its own row-version check with "changed by another user". Wraps the
+    /// service calls only — handlers call each other (Publish saves first) and the gate is not
+    /// re-entrant. Go through <see cref="RunForRecordAsync"/>, not straight to it.
+    /// </summary>
+    private readonly EntryOperationGate gate = new();
+
+    // D10: jpeg/jpg/png/pdf only — no TIFF, no conversion pipeline. The picker filters the folder
+    // listing by this; the files' first bytes are then checked against it before anything is attached.
+    private static readonly IReadOnlyList<string> AllowedExtensions = ScanFileFormats.Extensions;
+
+    /// <summary>One line of the validation summary: which field, what is wrong with it, and where
+    /// it is on the page.</summary>
+    private sealed record ValidationIssue(string Anchor, string Label, string Reason);
+
+    /// <summary>Set once Publish has actually been refused, which is what changes the wording of
+    /// the checklist from "still needed" to "publishing was refused".</summary>
+    private bool publishBlocked;
+
+    /// <summary>Open while the pointer is over the error icon — the checklist has no other trigger.</summary>
+    private bool validationPopupOpen;
+
+    /// <summary>
+    /// Everything <see cref="Document.Publish"/> would refuse the record for, in the order the
+    /// fields appear on screen. The record answers this about itself — this only turns each
+    /// violation into something clickable. Before that it was stated here a third time, and the
+    /// copy had drifted: the screen asked for a title, the publish gate did not.
+    /// </summary>
+    private List<ValidationIssue> CollectValidationIssues() =>
+        document is null || schema is null ? [] : [.. document.Validate(schema).Select(ToIssue)];
+
+    /// <summary>
+    /// A violation carries a key and a kind, not words: a built-in field is named by this screen's
+    /// resources and sits at its own anchor, an admin-defined one carries its label with it, and
+    /// the engine has no locale to say what is wrong in.
+    /// </summary>
+    private ValidationIssue ToIssue(FieldViolation violation)
+    {
+        var reason = DescribeViolation(violation);
+
+        return schema?.FindCustomField(violation.FieldKey) is { } customField
+            ? new ValidationIssue(FieldAnchorId.For(violation.FieldKey), customField.Label, reason)
+            : new ValidationIssue(BasicFieldAnchor(violation.FieldKey), L[$"{violation.FieldKey}Label"], reason);
+    }
+
+    /// <summary>
+    /// What is wrong, in the operator's words. The limit itself comes out of the field's rules
+    /// rather than the violation: "too long" without the number it is too long for leaves the
+    /// operator deleting characters until it stops complaining.
+    /// </summary>
+    private string DescribeViolation(FieldViolation violation)
+    {
+        var rules = schema?.FindField(violation.FieldKey)?.Rules ?? FieldRules.None;
+
+        return violation.Kind switch
+        {
+            FieldViolationKind.TooLong => string.Format(CultureInfo.CurrentCulture, L["ViolationTooLong"], rules.MaxLength),
+            FieldViolationKind.BelowMinimum => string.Format(CultureInfo.CurrentCulture, L["ViolationBelowMinimum"], rules.Minimum),
+            FieldViolationKind.AboveMaximum => string.Format(CultureInfo.CurrentCulture, L["ViolationAboveMaximum"], rules.Maximum),
+            FieldViolationKind.PatternMismatch => L["ViolationPatternMismatch"],
+            _ => L["ViolationRequired"],
+        };
+    }
+
+    /// <summary>
+    /// Brings a field into view and puts the caret in it. An "#anchor" href cannot do this here:
+    /// the router is static SSR, so the browser treats it as a navigation and lands on the home
+    /// page instead of scrolling (same reason <c>replaceUrl</c> exists in the module).
+    /// </summary>
+    private async Task ScrollToFieldAsync(string anchorId)
+    {
+        if (entryModule is not null)
+        {
+            await entryModule.InvokeVoidAsync("scrollToField", anchorId);
+        }
+    }
+
+    /// <summary>
+    /// Where a built-in field sits on the page, so the validation summary can link down to it. The
+    /// keys are PascalCase and an id is not, which is the whole of the conversion.
+    /// </summary>
+    private static string BasicFieldAnchor(string key) => $"entry-{key.ToLowerInvariant()}-field";
+
+    /// <summary>A record the screen is holding in memory only — <see cref="EnsureDocumentPersistedAsync"/> has not inserted it yet.</summary>
+    private bool IsUnsavedNewRecord => document is { IsUnsaved: true };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        currentUserName = authState.User.Identity?.Name;
+
+        catalog = new ClassificationCatalog(await CategoryService.ListAsync(), await DocumentTypeService.ListAsync());
+
+        if (Id is null)
+        {
+            // Whatever is already on screen is left alone: an unsaved draft, or — because the
+            // first insert rewrites the address bar instead of navigating, which leaves Id null —
+            // a persisted record the user is still editing. Starting a new one over either loses
+            // their work. Save & New and Publish & New do not come through here at all: they blank
+            // the screen themselves (see StartNextRecordAsync) precisely because this guard would
+            // otherwise keep the record they just finished.
+            if (document is null)
+            {
+                await StartNewAsync();
+            }
+
+            return;
+        }
+
+        if (document is null || document.Id != Id)
+        {
+            await LoadAsync(Id.Value);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                entryModule = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Pages/Documents/DocumentEntry.razor.js");
+                shortcutsRef = DotNetObjectReference.Create(this);
+
+                // Handed to the browser as data rather than compiled into the handler, so an admin
+                // rebinding a key at /admin/shortcuts changes what this screen listens for.
+                var bindings = await ShortcutService.GetAsync();
+                await entryModule.InvokeVoidAsync("registerKeyboardShortcuts", shortcutsRef, bindings);
+            }
+            catch (JSDisconnectedException)
+            {
+                // The user navigated away or closed the tab before the first render finished —
+                // there is no browser left to register shortcuts against.
+            }
+        }
+    }
+
+    /// <summary>
+    /// One entry point for every keystroke, taking the action rather than a method per shortcut:
+    /// which key reaches this is the admin's to decide, so the browser sends what the operator
+    /// asked for and this decides what it means. An action this build does not know is ignored —
+    /// the normalising read in <c>ShortcutService</c> should make that impossible, but a stale
+    /// browser tab holding bindings from before an upgrade is exactly the case that survives it.
+    /// </summary>
+    [JSInvokable]
+    public async Task OnShortcut(string action)
+    {
+        switch (action)
+        {
+            // The same handlers as the buttons, so the same one-at-a-time gate: a key held down or
+            // pressed during a save queues behind it instead of racing it. Arriving from JS, they
+            // get no render of their own from Blazor, which would leave the buttons greyed out
+            // after the save (or never greyed out) and the banner saying "unsaved".
+            case ShortcutCatalog.Save:
+                await RunWithRendersAsync(SaveAsync);
+                return;
+            case ShortcutCatalog.SaveAndNew:
+                await RunWithRendersAsync(SaveAndNewAsync);
+                return;
+            case ShortcutCatalog.Publish:
+                await RunWithRendersAsync(PublishAsync);
+                return;
+            case ShortcutCatalog.PublishAndNew:
+                await RunWithRendersAsync(PublishAndNewAsync);
+                return;
+
+            // The rest are synchronous, and arriving from JS rather than from a click means Blazor
+            // will not re-render on its own afterwards. The MediaViewer methods call
+            // StateHasChanged themselves (see the note by them); copy and paste do not, because
+            // until now they only ever ran from a button.
+            case ShortcutCatalog.Copy:
+                CopyFields();
+                break;
+            case ShortcutCatalog.Paste:
+                await PasteFieldsAsync();
+                break;
+            case ShortcutCatalog.NextFile:
+                mediaViewer?.NextFile();
+                return;
+            case ShortcutCatalog.PreviousFile:
+                mediaViewer?.PreviousFile();
+                return;
+            case ShortcutCatalog.ZoomIn:
+                mediaViewer?.ZoomIn();
+                return;
+            case ShortcutCatalog.ZoomOut:
+                mediaViewer?.ZoomOut();
+                return;
+            case ShortcutCatalog.ZoomReset:
+                mediaViewer?.ResetView();
+                return;
+            default:
+                return;
+        }
+
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// Sets up an in-memory record for <c>/documents/new</c>. Deliberately does not insert
+    /// anything: opening the screen and walking away must not leave an empty Draft behind, so the
+    /// INSERT waits for the first real change (<see cref="EnsureDocumentPersistedAsync"/>).
+    /// </summary>
+    private async Task StartNewAsync()
+    {
+        errorMessage = null;
+
+        if (catalog.IsEmpty)
+        {
+            errorMessage = L["NoLookupsError"];
+            return;
+        }
+
+        var previous = currentUserName is not null
+            ? (await DocumentService.GetMostRecentByUserAsync(currentUserName))?.Classification
+            : null;
+        var classification = catalog.Default(previous);
+
+        // The type comes first because it decides the form (PLAN.md §6.5). Previously this screen
+        // only found out about a missing template when the first insert threw on page load, which
+        // surfaced as an unhandled 500.
+        schema = await FormSchemaProvider.GetForNewRecordAsync(classification.DocumentTypeId);
+        if (schema is null)
+        {
+            errorMessage = L["NoPublishedTemplateError"];
+            return;
+        }
+
+        document = Document.CreateDraft(string.Empty, classification, schema.TemplateVersionId);
+        formValues = document.CustomData.ToFormValues(schema.CustomFields);
+
+        RefreshChoices();
+        isDirty = false;
+        lastSavedAt = null;
+        duplicateOf = null;
+
+        // Also reached from Save & New, which reuses this component: the previous record's refused
+        // publish and its open checklist are not this record's.
+        publishBlocked = false;
+        validationPopupOpen = false;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="target"/> is still the record on screen. Save &amp; New, Publish &amp;
+    /// New and loading another record swap <see cref="document"/> for a different instance, and an
+    /// operation started for the old one must neither write to the new one nor paint its outcome
+    /// — "saved", an error, its scans — over it.
+    /// <para>
+    /// Never once the component is disposed. Navigating away leaves <see cref="document"/> as it
+    /// was, so without <see cref="disposed"/> a Save &amp; New whose save was still running when
+    /// the user left went on to blank the screen and rewrite the address bar through the page
+    /// module <see cref="DisposeAsync"/> had just disposed — an <see cref="ObjectDisposedException"/>
+    /// out of a click handler, which ends the circuit.
+    /// </para>
+    /// </summary>
+    private bool IsOnScreen(Document target) => !disposed && ReferenceEquals(document, target);
+
+    /// <summary>Set first thing in <see cref="DisposeAsync"/>; see <see cref="IsOnScreen"/>.</summary>
+    private bool disposed;
+
+    /// <summary>
+    /// Runs a database operation for <paramref name="target"/> once its turn comes at the gate,
+    /// and returns whether it ran. It does not when the record has left the screen while it
+    /// waited (concurrent-save spec §5: an operation belongs to the record it was started for),
+    /// nor once the component is gone. Exceptions the operation does not handle reach the caller,
+    /// and the gate is free again either way. The operation that was already running when the
+    /// component went finishes, but finds its record no longer on screen (<see cref="IsOnScreen"/>),
+    /// so paints nothing and the caller moves on to nothing.
+    /// </summary>
+    private Task<bool> RunForRecordAsync(Document target, Func<Task> operation, bool quiet = false) =>
+        gate.RunAsync(async () =>
+        {
+            if (!IsOnScreen(target))
+            {
+                return false;
+            }
+
+            await operation();
+            return true;
+        }, quiet);
+
+    /// <summary>
+    /// Runs one of the screen's database actions from outside a Blazor UI event — a keyboard
+    /// shortcut arriving from JS, or the autosave timer — where Blazor does not re-render on its
+    /// own. Rendered once as soon as the action is under way, so the buttons grey out while it
+    /// runs (<see cref="EntryOperationGate.IsBusy"/>), and once when it is over, so they come back
+    /// and the banner shows the save. A click needs none of this: Blazor renders after the first
+    /// await of an event handler and again when it completes.
+    /// </summary>
+    private async Task RunWithRendersAsync(Func<Task> action)
+    {
+        try
+        {
+            var running = action();
+            StateHasChanged();
+            await running;
+        }
+        finally
+        {
+            // Even if the action threw: buttons left greyed out until the next keystroke read as a
+            // screen that has hung.
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>
+    /// Inserts the deferred new record on first use and returns whether the caller can go on to
+    /// touch the database. Every mutation path — autosave, explicit save, publish, file upload —
+    /// runs through here before it uses <c>document.Id</c>.
+    ///
+    /// The "is it still new?" question and the insert are one operation at the gate. Asked outside
+    /// it, the answer was wrong for as long as the first insert was in flight — the id only arrives
+    /// when <c>AddAsync</c> returns — so the autosave firing during a Save, or a Save clicked
+    /// during an attach, inserted the same record a second time. Now whichever caller reaches the
+    /// gate first inserts, and the ones queued behind it find the id and go on to their update.
+    /// </summary>
+    private async Task<bool> EnsureDocumentPersistedAsync(bool quiet = false)
+    {
+        if (document is null)
+        {
+            return false;
+        }
+
+        var target = document;
+        if (!target.IsUnsaved)
+        {
+            // An id, once there, stays: nothing to wait for.
+            return true;
+        }
+
+        var inserted = false;
+        await RunForRecordAsync(target, async () =>
+        {
+            if (!target.IsUnsaved)
+            {
+                // The operation queued ahead of this one inserted it.
+                return;
+            }
+
+            // The record on screen is the record inserted — everything already typed goes in with
+            // it, and it comes back holding its own id and row version. Nothing is re-read, so there
+            // is no longer a window in which the form is replaced by a copy of itself from the
+            // database.
+            try
+            {
+                await DocumentService.AddAsync(target, currentUserName);
+                inserted = true;
+            }
+            catch (InvalidOperationException ex)
+            {
+                if (IsOnScreen(target))
+                {
+                    errorMessage = ex.Message;
+                }
+            }
+        }, quiet);
+
+        // Swap /documents/new for the real route so a refresh lands on the record — as a history
+        // rewrite, not a Blazor navigation. Routes.razor carries no render mode, so the router is
+        // static SSR and NavigateTo would re-fetch the page from the server and tear this component
+        // down mid-operation. The first photo upload showed exactly that: this runs before the
+        // upload loop, so the replacement page was rendered while the record still had no files and
+        // the viewer stayed empty until a manual refresh. Only the call that actually inserted
+        // rewrites it, and only while the record is still the one on screen.
+        if (inserted && IsOnScreen(target))
+        {
+            await ReplaceUrlAsync($"{ProjectBase}/documents/{target.Id}");
+        }
+
+        // Not inserted by anyone (the insert failed, or the record left the screen before its turn
+        // came): there is no id for the caller to go on with.
+        return !target.IsUnsaved && IsOnScreen(target);
+    }
+
+    /// <summary>
+    /// Rewrites the address bar in place, without routing. Silent if the page module has not
+    /// loaded yet, the component has been disposed along with the module, or the circuit is gone:
+    /// the address bar is a convenience, never a reason to fail the operation that just persisted
+    /// the record.
+    /// </summary>
+    private async Task ReplaceUrlAsync(string url)
+    {
+        if (entryModule is null || disposed)
+        {
+            return;
+        }
+
+        try
+        {
+            await entryModule.InvokeVoidAsync("replaceUrl", url);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (ObjectDisposedException)
+        {
+            // Disposed while the call was on its way — the check above can only see the moment
+            // before the await.
+        }
+    }
+
+    private async Task LoadAsync(int id)
+    {
+        // The record about to be replaced takes its pending autosave with it; left running, the
+        // timer would find the newly loaded record on screen and save that instead.
+        CancelPendingAutosave();
+
+        errorMessage = null;
+        document = await DocumentService.GetAsync(id);
+        if (document is null)
+        {
+            errorMessage = L["NotFoundError"];
+            return;
+        }
+
+        schema = await FormSchemaProvider.GetAsync(document.TemplateVersionId)
+            ?? throw new InvalidOperationException($"Δεν βρέθηκε το πρότυπο πεδίων (Id {document.TemplateVersionId}).");
+
+        formValues = document.CustomData.ToFormValues(schema.CustomFields);
+
+        RefreshChoices();
+        isDirty = false;
+        lastSavedAt = document.ModifiedAt;
+        duplicateOf = null;
+    }
+
+    private void OnTitleChanged(string? value)
+    {
+        document?.Rename(value);
+        MarkDirty();
+        ScheduleDuplicateCheck();
+    }
+
+    private void OnCategoryChanged(int value) =>
+        Reclassify(current => catalog.Create(value, current.SubCategoryId, current.DocumentTypeId));
+
+    private void OnSubCategoryChanged(int? value) =>
+        Reclassify(current => catalog.Create(current.CategoryId, value, current.DocumentTypeId));
+
+    private async Task OnDocumentTypeChangedAsync(int value)
+    {
+        Reclassify(current => catalog.Create(current.CategoryId, current.SubCategoryId, value));
+        await RepinDraftAsync();
+    }
+
+    /// <summary>
+    /// Each document type has its own form (PLAN.md §6.5), so a Draft that has never gone to the
+    /// target follows its type onto that form — autosaved or not, see
+    /// <see cref="Document.CanChangeTemplate"/>. A published record keeps its version: the type
+    /// changes, the meaning of what was already catalogued does not (PLAN.md §5.1). The pending
+    /// autosave the reclassification scheduled carries the new version to the database.
+    /// </summary>
+    private async Task RepinDraftAsync()
+    {
+        if (document is not { CanChangeTemplate: true })
+        {
+            return;
+        }
+
+        var newSchema = await FormSchemaProvider.GetForNewRecordAsync(document.DocumentTypeId);
+        if (newSchema is null || newSchema.TemplateVersionId == document.TemplateVersionId)
+        {
+            return;
+        }
+
+        document.RepinTemplate(newSchema.TemplateVersionId);
+        schema = newSchema;
+        formValues = document.CustomData.ToFormValues(schema.CustomFields);
+    }
+
+    /// <summary>
+    /// One path for all three classification editors. The catalog decides what the combination
+    /// means — changing the category is what drops a sub-category that no longer belongs to it —
+    /// and the list of offered sub-categories is refreshed from the answer, not from the editor
+    /// that happened to fire.
+    /// </summary>
+    private void Reclassify(Func<DocumentClassification, DocumentClassification> change)
+    {
+        if (document is null)
+        {
+            return;
+        }
+
+        document.Reclassify(change(document.Classification));
+        RefreshChoices();
+        MarkDirty();
+    }
+
+    /// <summary>
+    /// What the three classification combo boxes offer for this record: the live lookups, plus
+    /// whatever the record already uses that a schema import has since retired (PLAN.md §6.5), so an
+    /// old record still shows its own classification but nothing new can be filed under it.
+    /// </summary>
+    private void RefreshChoices()
+    {
+        if (document is null)
+        {
+            return;
+        }
+
+        availableCategories = catalog.SelectableCategories(document.CategoryId);
+        availableDocumentTypes = catalog.SelectableDocumentTypes(document.DocumentTypeId);
+        availableSubCategories = catalog.SubCategoriesOf(document.CategoryId, document.SubCategoryId);
+    }
+
+    private static DateTime? ToDateTime(DateOnly? date) => date?.ToDateTime(TimeOnly.MinValue);
+
+    private static DateOnly? ToDateOnly(DateTime? date) => date is { } d ? DateOnly.FromDateTime(d) : null;
+
+    private void OnDocumentationDateChanged(DateOnly? value)
+    {
+        document?.SetDocumentationDate(value);
+        MarkDirty();
+    }
+
+    private void OnScanningDateChanged(DateOnly? value)
+    {
+        document?.SetScanningDate(value);
+        MarkDirty();
+    }
+
+    private void OnLanguageChanged(string? value)
+    {
+        document?.SetLanguage(value);
+        MarkDirty();
+    }
+
+    private void OnFieldValueChanged((string Key, object? Value) change)
+    {
+        if (document is null || schema?.FindCustomField(change.Key) is not { } field)
+        {
+            return;
+        }
+
+        document.SetFieldValue(field, change.Value);
+        formValues = document.CustomData.ToFormValues(schema.CustomFields);
+        MarkDirty();
+    }
+
+    private void MarkDirty()
+    {
+        isDirty = true;
+        ScheduleAutosave();
+    }
+
+    /// <summary>
+    /// Saves two seconds after the last change. The save is tied to the record it was scheduled
+    /// for (concurrent-save spec §5): Save &amp; New used to leave the timer running, and it then
+    /// saved the fresh blank record instead. An autosave that comes due while another operation
+    /// holds the gate still runs once that one is done — it saves whatever is on screen by then,
+    /// and an extra save with nothing new in it costs nothing, where a dropped one could leave
+    /// typing unsaved.
+    /// </summary>
+    private void ScheduleAutosave()
+    {
+        CancelPendingAutosave();
+        autosaveCts = new CancellationTokenSource();
+        var scheduledFor = document;
+        _ = AutosaveAfterDelayAsync(scheduledFor, autosaveCts.Token);
+    }
+
+    private void CancelPendingAutosave()
+    {
+        autosaveCts?.Cancel();
+        autosaveCts?.Dispose();
+        autosaveCts = null;
+    }
+
+    private async Task AutosaveAfterDelayAsync(Document? scheduledFor, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return;
+        }
+
+        await InvokeAsync(async () =>
+        {
+            // Checked on the circuit, where the swap to another record happens: anything else could
+            // be looking at a record that is being replaced at this very moment.
+            if (scheduledFor is null || !IsOnScreen(scheduledFor))
+            {
+                return;
+            }
+
+            // Quiet: the toolbar stays as it is for the autosave, or it blinks every two seconds
+            // of typing (see EntryOperationGate.ShowsBusy).
+            await RunWithRendersAsync(() => SaveCoreAsync(quiet: true));
+        });
+    }
+
+    private void ScheduleDuplicateCheck()
+    {
+        duplicateCheckCts?.Cancel();
+        duplicateCheckCts?.Dispose();
+        duplicateCheckCts = new CancellationTokenSource();
+        _ = CheckForDuplicatesAfterDelayAsync(duplicateCheckCts.Token);
+    }
+
+    private async Task CheckForDuplicatesAfterDelayAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(600), cancellationToken);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        if (cancellationToken.IsCancellationRequested || document is null || string.IsNullOrWhiteSpace(document.Title))
+        {
+            duplicateOf = null;
+            return;
+        }
+
+        // A record that has not been inserted yet cannot be its own duplicate — nothing to exclude.
+        var excludeId = IsUnsavedNewRecord ? (int?)null : document.Id;
+        var duplicates = await DocumentService.FindPossibleDuplicatesAsync(document.Title, document.CategoryId, excludeId, cancellationToken);
+        duplicateOf = duplicates.FirstOrDefault();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// The Save button. Same work as the autosave, plus the toast: the user asked for this one, so
+    /// it gets an answer. The autosave stays silent — a toast every two seconds is not feedback.
+    /// </summary>
+    private async Task SaveAsync()
+    {
+        if (await SaveCoreAsync())
+        {
+            ShowToast(L["SavedToast"], Severity.Success);
+        }
+    }
+
+    /// <summary>
+    /// Writes the record on screen and returns whether it was written and is still the record on
+    /// screen — what Publish and the two "and new" actions go on with. The write waits its turn at
+    /// the gate, so an autosave and a Save no longer both carry the same row version to the
+    /// database and fail each other's check; the one queued second goes in with the version the
+    /// first brought back.
+    /// </summary>
+    private async Task<bool> SaveCoreAsync(bool quiet = false)
+    {
+        if (document is null)
+        {
+            return false;
+        }
+
+        var target = document;
+        errorMessage = null;
+        if (!await EnsureDocumentPersistedAsync(quiet))
+        {
+            return false;
+        }
+
+        var saved = false;
+        await RunForRecordAsync(target, async () =>
+        {
+            try
+            {
+                // The record goes to the database and comes back with its new row version, rather
+                // than being replaced by a fresh copy of itself: the re-read used to land while the
+                // cataloguer was still typing and quietly undo the keystrokes made during the save.
+                await DocumentService.SaveAsync(target, currentUserName);
+                saved = true;
+            }
+            catch (InvalidOperationException ex)
+            {
+                if (IsOnScreen(target))
+                {
+                    errorMessage = ex.Message;
+                }
+            }
+
+            // Painted only if the record is still the one on screen: Save & New may have blanked it
+            // while this was at the database, and the new record has saved nothing yet.
+            if (saved && IsOnScreen(target))
+            {
+                isDirty = false;
+                lastSavedAt = DateTimeOffset.Now;
+            }
+        }, quiet);
+
+        return saved && IsOnScreen(target);
+    }
+
+    private async Task PublishAsync() => await PublishCoreAsync();
+
+    /// <summary>
+    /// Saves, then publishes, and returns whether the record was published and is still the one on
+    /// screen — what Publish &amp; New decides on. Not inferred from <c>errorMessage</c> afterwards:
+    /// a turn the gate dropped (the screen already gone) leaves no error behind either, and moving
+    /// on to a new record from a disposed component is what that used to do.
+    /// </summary>
+    private async Task<bool> PublishCoreAsync()
+    {
+        if (document is null || schema is null)
+        {
+            return false;
+        }
+
+        var target = document;
+
+        // Before the save, not after: a record that cannot be published is still a perfectly good
+        // draft, and the user should see the list of what is missing rather than a saved record
+        // that silently stayed unpublished.
+        if (CollectValidationIssues().Count > 0)
+        {
+            publishBlocked = true;
+            errorMessage = null;
+            await SaveCoreAsync();
+            ShowToast(L["PublishBlockedToast"], Severity.Warning);
+            return false;
+        }
+
+        publishBlocked = false;
+        if (!await SaveCoreAsync())
+        {
+            return false;
+        }
+
+        var published = false;
+        await RunForRecordAsync(target, async () =>
+        {
+            if (schema is not { } currentSchema)
+            {
+                return;
+            }
+
+            try
+            {
+                var outcome = await DocumentService.PublishAsync(target, currentSchema);
+                published = true;
+                if (!outcome.Success && outcome.ErrorMessage is not null)
+                {
+                    if (IsOnScreen(target))
+                    {
+                        errorMessage = outcome.ErrorMessage;
+                    }
+
+                    ShowToast(outcome.ErrorMessage, Severity.Warning);
+                }
+                else
+                {
+                    ShowToast(L["PublishedToast"], Severity.Success);
+                }
+            }
+            catch (DocumentValidationException)
+            {
+                if (IsOnScreen(target))
+                {
+                    publishBlocked = true;
+                }
+
+                ShowToast(L["PublishBlockedToast"], Severity.Warning);
+            }
+            catch (InvalidOperationException ex)
+            {
+                if (IsOnScreen(target))
+                {
+                    errorMessage = ex.Message;
+                }
+            }
+        });
+
+        return published && IsOnScreen(target);
+    }
+
+    private void ShowToast(string text, Severity severity) => Snackbar.Add(text, severity);
+
+    private async Task SaveAndNewAsync()
+    {
+        if (await SaveCoreAsync())
+        {
+            ShowToast(L["SavedToast"], Severity.Success);
+            await StartNextRecordAsync();
+        }
+    }
+
+    private async Task PublishAndNewAsync()
+    {
+        // Publishes and toasts on its own; the blank screen that follows is the "and new". Only
+        // once it really published: the validation summary has to be read to be any use, so a
+        // record that failed it keeps the screen — moving on to the next one would scroll the
+        // reason away unseen. Nor does this blank a screen something else has already moved on
+        // from this record, or one that is gone.
+        if (await PublishCoreAsync())
+        {
+            await StartNextRecordAsync();
+        }
+    }
+
+    /// <summary>
+    /// Empties the screen for the next record, in place.
+    ///
+    /// Not <c>NavigateTo(".../documents/new")</c>, which is what this used to do and why the scans of
+    /// the record just saved stayed on screen: the first insert rewrites the address bar with
+    /// <c>history.replaceState</c>, so NavigationManager never learns the URL changed and still
+    /// believes it is on <c>/documents/new</c>. Navigating to the URL it thinks it is already on
+    /// either does nothing or comes back as enhanced navigation into this very same component
+    /// instance — whose <see cref="OnParametersSetAsync"/> then finds a non-null document and
+    /// deliberately leaves it alone.
+    /// </summary>
+    private async Task StartNextRecordAsync()
+    {
+        // The finished record's pending autosave goes with it. It used to stay armed and, two
+        // seconds on, save whatever was on screen by then — the fresh blank record.
+        CancelPendingAutosave();
+
+        document = null;
+        await StartNewAsync();
+
+        // The route parameter still holds the id of the record that was open. Left set, the next
+        // OnParametersSetAsync would see document.Id != Id and load that record back over the
+        // blank one. A real navigation overwrites this, which is exactly when it should.
+        Id = null;
+
+        await ReplaceUrlAsync($"{ProjectBase}/documents/new");
+    }
+
+    /// <summary>
+    /// Snapshots every field on the screen — title included — so it can be pasted onto another
+    /// record. Reads the form, not the database: a record that has not been saved yet copies fine.
+    /// Files are left out; they are this record's scans, not part of its description.
+    /// </summary>
+    private void CopyFields()
+    {
+        if (document is null || currentUserName is null)
+        {
+            return;
+        }
+
+        Clipboard.Set(currentUserName, Project.Id, DocumentClipboardEntry.Capture(document));
+
+        errorMessage = null;
+        ShowToast(L["FieldsCopied"], Severity.Success);
+    }
+
+    private async Task PasteFieldsAsync()
+    {
+        var entry = Clipboard.Get(currentUserName, Project.Id);
+        if (document is null || entry is null)
+        {
+            return;
+        }
+
+        entry.ApplyTo(document, catalog);
+
+        // The copy may come from a record on a different template version, so re-read the form
+        // values through this record's fields: keys it doesn't know stay on the record untouched.
+        RefreshChoices();
+        await RepinDraftAsync();
+        formValues = document.CustomData.ToFormValues(schema?.CustomFields ?? []);
+
+        errorMessage = null;
+        MarkDirty();
+
+        // The pasted title is by definition the copied record's title, so the duplicate hint is
+        // expected here — show it rather than leave the previous title's verdict on screen.
+        ScheduleDuplicateCheck();
+
+        ShowToast(L["FieldsPasted"], Severity.Success);
+    }
+
+    /// <summary>
+    /// Attaches the picked files by reference: the record points at the scans where they already
+    /// sit on the share. Nothing is copied, so a folder of eighty pages is eighty rows and not eighty-odd
+    /// new files next to the originals.
+    ///
+    /// Each file is its own turn at the gate rather than the whole folder being one: an attach of
+    /// eighty pages would otherwise hold the autosave up for as long as it runs. The lookups and
+    /// the signature check over the share stay outside it for the same reason. The attach belongs
+    /// to the record it was started on — Save &amp; New pressed half-way through stops it at the
+    /// next file instead of hanging the rest of the folder on the new, blank record.
+    /// </summary>
+    private async Task OnStorageFilesSelectedAsync(IReadOnlyList<StorageBrowseEntry> entries)
+    {
+        if (document is null || entries.Count == 0)
+        {
+            return;
+        }
+
+        var target = document;
+        errorMessage = null;
+        if (!await EnsureDocumentPersistedAsync())
+        {
+            return;
+        }
+
+        string providerName;
+        try
+        {
+            providerName = await ProjectSettings.GetAsync("Storage", "Provider") ?? string.Empty;
+        }
+        catch (InvalidOperationException ex)
+        {
+            errorMessage = ex.Message;
+            return;
+        }
+
+        // Re-opening the picker on the same folder is the obvious way to add the pages that were
+        // missed; adding the ones already attached a second time is never what that means.
+        var alreadyAttached = target.Files.Select(f => f.RelativePath).ToHashSet(StringComparer.Ordinal);
+        var candidates = entries.Where(entry => !alreadyAttached.Contains(entry.RelativePath)).ToList();
+
+        // The picker already greys these out, so this only catches a listing that went stale under
+        // the dialog — someone else cataloguing the same batch of scans. Checked again here because
+        // attaching is by reference and two records pointing at one scan is the thing to prevent,
+        // whichever screen the attempt came from.
+        var usedElsewhere = await DocumentService.FindDocumentIdsByFilePathsAsync([.. candidates.Select(c => c.RelativePath)]);
+
+        // The extension is only what the file was named; its first bytes are what it is. A renamed
+        // file would otherwise be attached, served to the viewer and published to the public site.
+        IReadOnlyList<string> mismatched;
+        try
+        {
+            mismatched = await ScanSignatureVerifier.FindMismatchesAsync(
+                [.. candidates.Where(c => !usedElsewhere.ContainsKey(c.RelativePath)).Select(c => c.RelativePath)]);
+        }
+#pragma warning disable CA1031 // Every provider fails its own way — same reasoning as StorageFilePicker.
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Nothing is attached unchecked: the share has to answer before the scans can be trusted.
+            errorMessage = string.Format(L["FilesVerifyFailedError"], ex.Message);
+            return;
+        }
+#pragma warning restore CA1031
+
+        var invalid = mismatched.ToHashSet(StringComparer.Ordinal);
+        var skippedCount = 0;
+
+        foreach (var entry in candidates)
+        {
+            if (!IsOnScreen(target))
+            {
+                break;
+            }
+
+            if (invalid.Contains(entry.RelativePath))
+            {
+                continue;
+            }
+
+            if (usedElsewhere.TryGetValue(entry.RelativePath, out var ownerId))
+            {
+                // An owner of this record means the local copy of its file list was behind; that is
+                // the same "already attached" case as above and not worth telling the user about.
+                if (ownerId != target.Id)
+                {
+                    skippedCount++;
+                }
+
+                continue;
+            }
+
+            try
+            {
+                // Rendered as each file's turn starts and ends: for a record that already has an id
+                // the click's own render came before the first turn, so without these the buttons
+                // would stay live through the whole attach, and the viewer would only show the
+                // scans once the last of them was in.
+                var turn = RunForRecordAsync(target, async () =>
+                {
+                    var scans = await DocumentService.AddFileAsync(target.Id, new DocumentFile
+                    {
+                        StorageProvider = providerName,
+                        RelativePath = entry.RelativePath,
+                        FileName = entry.Name,
+                        // Checked above: the extension is a scan type and the bytes agree with it.
+                        MimeType = ScanFileFormats.MimeTypeFor(entry.Name)!,
+                        // The listing carries the size; 0 when the provider didn't report one. A
+                        // checksum would mean reading every byte of every page, and nothing in the
+                        // app reads it.
+                        SizeBytes = entry.SizeBytes ?? 0,
+                    });
+
+                    // The scans the record carries are replaced from what this attach wrote, rather
+                    // than the whole record being re-read: everything else on screen is being typed
+                    // into. Inside the turn, so a removal or reorder queued behind it lands after
+                    // it and its list is the one left on the record.
+                    if (IsOnScreen(target))
+                    {
+                        target.ReplaceScans(scans);
+                    }
+                });
+                StateHasChanged();
+                await turn;
+            }
+            catch (ScanAlreadyAttachedException)
+            {
+                // usedElsewhere above only catches a listing that had already gone stale; this is the
+                // database's own guarantee (concurrent-save spec §4.3) catching the case where two
+                // attempts both passed that check and raced each other to the insert. Same outcome
+                // either way: skip it, no error page.
+                skippedCount++;
+            }
+            catch (InvalidOperationException ex)
+            {
+                // The record is gone — deleted from another screen while this was attaching — so
+                // every file left would be refused the same way. Said above the form like any other
+                // failed write, rather than taking the whole circuit down, and the rest of the folder
+                // is not tried.
+                if (IsOnScreen(target))
+                {
+                    errorMessage = ex.Message;
+                }
+
+                break;
+            }
+            finally
+            {
+                StateHasChanged();
+            }
+        }
+
+        if (skippedCount > 0)
+        {
+            ShowToast(string.Format(L["FilesAlreadyUsedToast"], skippedCount), Severity.Warning);
+        }
+
+        if (mismatched.Count > 0)
+        {
+            var names = string.Join(", ", mismatched.Select(path => path[(path.LastIndexOf('/') + 1)..]));
+            ShowToast(string.Format(L["FilesInvalidSignatureToast"], mismatched.Count, names), Severity.Warning);
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task OnDeleteFileRequestedAsync(int fileId)
+    {
+        if (document is null || IsUnsavedNewRecord)
+        {
+            return;
+        }
+
+        errorMessage = null;
+        var target = document;
+        await RunForRecordAsync(target, async () =>
+        {
+            try
+            {
+                var scans = await DocumentService.RemoveFileAsync(target.Id, fileId);
+                if (IsOnScreen(target))
+                {
+                    target.ReplaceScans(scans);
+                }
+            }
+            catch (InvalidOperationException ex)
+            {
+                // A file this screen still lists may already be gone — removed from another screen,
+                // or by a click that queued ahead of this one. Said above the form like any other
+                // failed write, rather than taking the whole circuit down.
+                if (IsOnScreen(target))
+                {
+                    errorMessage = ex.Message;
+                }
+            }
+        });
+    }
+
+    private async Task OnReorderFilesAsync(IReadOnlyList<int> orderedFileIds)
+    {
+        if (document is null || IsUnsavedNewRecord)
+        {
+            return;
+        }
+
+        errorMessage = null;
+        var target = document;
+        await RunForRecordAsync(target, async () =>
+        {
+            try
+            {
+                var scans = await DocumentService.ReorderFilesAsync(target.Id, orderedFileIds);
+                if (IsOnScreen(target))
+                {
+                    target.ReplaceScans(scans);
+                }
+            }
+            catch (InvalidOperationException ex)
+            {
+                // A file this screen still lists may already be gone — removed from another screen,
+                // or by a click that queued ahead of this one. Said above the form like any other
+                // failed write, rather than taking the whole circuit down.
+                if (IsOnScreen(target))
+                {
+                    errorMessage = ex.Message;
+                }
+            }
+        });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        // First, before anything below awaits: an operation still running resumes in between and
+        // has to find its record already off screen (IsOnScreen).
+        disposed = true;
+        CancelPendingAutosave();
+
+        // Whatever is still queued is dropped; the operation running finishes on its own.
+        gate.Dispose();
+        duplicateCheckCts?.Cancel();
+        duplicateCheckCts?.Dispose();
+
+        if (entryModule is not null)
+        {
+            try
+            {
+                await entryModule.InvokeVoidAsync("unregisterKeyboardShortcuts");
+                await entryModule.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // The circuit is already gone — the tab closed, or a full page load such as the
+                // language switch replaced it. The browser dropped the module with the page, so
+                // there is nothing left to release, and DisposeAsync itself is a JS call too.
+            }
+        }
+
+        shortcutsRef?.Dispose();
+    }
+}

@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant W as PublishingOutboxWorker
+    participant SB as PublishingSnapshotBuilder
+    participant T as OmekaSPublishingTarget
+    participant O as Omeka S API
+
+    W->>SB: BuildAsync(documentId)
+    SB-->>W: DocumentPublishingSnapshot
+    Note over W: Αν PayloadHash = LastSyncedPayloadHash<br/>και υπάρχει ExternalItemId, τέλος χωρίς HTTP
+    W->>T: PublishAsync / UpdateAsync
+    T->>O: GET api/properties?term=dcterms:title
+    O-->>T: property_id του title
+    alt Δεν υπάρχει ExternalItemId
+        T->>O: POST api/items (JSON)
+        O-->>T: 200 + o:id
+    else Υπάρχει ExternalItemId
+        T->>O: GET api/items/{id}
+        O-->>T: o:media (υπάρχοντα αρχεία)
+        T->>O: PUT api/items/{id} (JSON + o:media ids)
+        O-->>T: 200
+    end
+    T-->>W: PublishResult(ExternalItemId)

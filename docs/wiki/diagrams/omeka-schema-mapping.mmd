@@ -1,0 +1,22 @@
+graph LR
+    subgraph Omeka["Omeka S"]
+        IS["Item set"]
+        CV["Custom vocab<br/>(terms)"]
+        RT["Resource template"]
+        RTP["Template property<br/>(term, data types,<br/>required, alt label)"]
+    end
+    subgraph DocPro["DocPro"]
+        CAT["Category / SubCategory<br/>ExternalItemSetId"]
+        VOC["Vocabulary + Terms<br/>ExternalId"]
+        DT["DocumentType<br/>ExternalTemplateId"]
+        FT["FormTemplate (νέα έκδοση)<br/>SourceTemplateExternalId"]
+        FD["FieldDefinition<br/>key = TermToKey(term)"]
+        PM["PublishingMapping<br/>SourceKey → TargetTerm,<br/>PropertyId, ValueType"]
+    end
+    IS --> CAT
+    CV --> VOC
+    RT --> DT
+    RT --> FT
+    RTP --> FD
+    RTP --> PM
+    FD -. "ίδιο key" .- PM

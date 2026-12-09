@@ -1,0 +1,378 @@
+@page "/admin/projects"
+@attribute [Authorize(Roles = DocProRoles.Administrator)]
+@rendermode DocProRenderModes.InteractiveServerNoPrerender
+@using System.Globalization
+@using DocPro.Data.Projects
+@inject IProjectAdministrationService ProjectAdministration
+@inject IUserAdministrationService UserAdministrationService
+@inject NavigationManager NavigationManager
+@inject IStringLocalizer<Projects> L
+
+<MudPageProviders />
+
+<PageHeader Title="@L["Title"]" Description="@L["Intro"]">
+    <Actions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="StartCreate">@L["NewProject"]</MudButton>
+    </Actions>
+</PageHeader>
+
+@if (errorMessage is not null)
+{
+    <div class="admin-alert admin-alert-error">@errorMessage</div>
+}
+
+@if (successMessage is not null)
+{
+    <div class="admin-alert admin-alert-success">@successMessage</div>
+}
+
+<MudTable Items="rows" Dense="true" Hover="true" Outlined="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh Style="width: 170px;"></MudTh>
+        <MudTh>@L["NameColumn"]</MudTh>
+        <MudTh>@L["NameEnColumn"]</MudTh>
+        <MudTh>@L["SlugColumn"]</MudTh>
+        <MudTh Style="width: 120px;">@L["StatusColumn"]</MudTh>
+        <MudTh Style="width: 120px;">@L["MembersColumn"]</MudTh>
+        <MudTh Style="width: 110px;">@L["DocumentsColumn"]</MudTh>
+        <MudTh>@L["SetupColumn"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd Class="admin-table-actions">
+            <GridAction Kind="GridActionKind.Open" Text="@L["Open"]" Href="@($"/p/{context.Slug}/documents")" />
+            <GridAction Kind="GridActionKind.Edit" Text="@L["Edit"]" Click="() => StartEdit(context)" />
+            @if (context.IsActive)
+            {
+                <GridAction Kind="GridActionKind.Disable" Text="@L["Deactivate"]" Click="() => StartDeactivate(context)" />
+            }
+            else
+            {
+                <GridAction Kind="GridActionKind.Enable" Text="@L["Activate"]" Click="() => SetActiveAsync(context, true)" />
+            }
+            <GridAction Kind="GridActionKind.Delete" Text="@L["Delete"]" Click="() => StartDelete(context)" />
+        </MudTd>
+        <MudTd DataLabel="@L["NameColumn"]">@context.Name</MudTd>
+        <MudTd DataLabel="@L["NameEnColumn"]">@context.NameEn</MudTd>
+        <MudTd DataLabel="@L["SlugColumn"]">@context.Slug</MudTd>
+        <MudTd DataLabel="@L["StatusColumn"]">
+            @if (context.IsActive)
+            {
+                <span class="app-badge app-badge-success">@L["StatusActive"]</span>
+            }
+            else
+            {
+                <span class="app-badge app-badge-warning">@L["StatusInactive"]</span>
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["MembersColumn"]">@context.MemberCount</MudTd>
+        <MudTd DataLabel="@L["DocumentsColumn"]">@context.DocumentCount</MudTd>
+        <MudTd DataLabel="@L["SetupColumn"]">
+            <span class="@(context.StorageConfigured ? "app-badge app-badge-success" : "app-badge app-badge-danger")">@L["SetupStorage"]</span>
+            <span class="@(context.PublishingEnabled ? "app-badge app-badge-success" : "app-badge")">@L["SetupOmeka"]</span>
+            @if (context.PublishingEnabled)
+            {
+                <span class="@(context.SchemaImported ? "app-badge app-badge-success" : "app-badge app-badge-warning")">@L["SetupSchema"]</span>
+            }
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>
+        <GridEmptyState Loading="!loaded" Text="@L["Empty"]">
+            <Actions>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Add" OnClick="StartCreate">@L["NewProject"]</MudButton>
+            </Actions>
+        </GridEmptyState>
+    </NoRecordsContent>
+</MudTable>
+
+<MudDialog @bind-Visible="editVisible" Options="DialogOptions">
+    <TitleContent>@L["EditFormHeader"]</TitleContent>
+    <DialogContent>
+        <div class="admin-edit-dialog-body">
+            <MudTextField T="string"
+                          Value="@editModel.Name"
+                          ValueChanged="OnNameChanged"
+                          Immediate="true"
+                          Label="@L["NameColumn"]"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+            <MudTextField @bind-Value="editModel.NameEn" Label="@L["NameEnColumn"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField T="string"
+                          Value="@editModel.Slug"
+                          ValueChanged="@((string value) => { editModel.Slug = value; editModel.SlugEdited = true; })"
+                          ReadOnly="@(!editIsNew)"
+                          Label="@L["SlugColumn"]"
+                          HelperText="@L["SlugHint"]"
+                          Variant="Variant.Outlined"
+                          Margin="Margin.Dense" />
+            <MudSelect T="string"
+                       MultiSelection="true"
+                       Label="@L["MembersColumn"]"
+                       SelectedValues="editModel.MemberIds"
+                       SelectedValuesChanged="@((IReadOnlyCollection<string> v) => editModel.MemberIds = v)"
+                       ToStringFunc="UserDisplay"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense">
+                @foreach (var user in cataloguers)
+                {
+                    <MudSelectItem T="string" Value="@user.Id">@user.Display</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.CheckCircle" OnClick="SaveEditAsync">@L["Save"]</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="@(() => editVisible = false)">@L["Cancel"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+<MudDialog @bind-Visible="deactivateVisible" Options="DialogOptions">
+    <TitleContent>@L["DeactivateHeader"]</TitleContent>
+    <DialogContent>
+        @if (deactivating is not null)
+        {
+            <p>@string.Format(CultureInfo.CurrentCulture, L["DeactivatePrompt"], deactivating.Name)</p>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Lock" OnClick="ConfirmDeactivateAsync">@L["Deactivate"]</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="@(() => deactivateVisible = false)">@L["Cancel"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+<MudDialog @bind-Visible="deleteVisible" Options="DialogOptions">
+    <TitleContent>@L["DeleteHeader"]</TitleContent>
+    <DialogContent>
+        @if (deleting is not null)
+        {
+            <div class="admin-edit-dialog-body">
+                <p>@string.Format(CultureInfo.CurrentCulture, L["DeletePrompt"], deleting.Name, deleting.DocumentCount)</p>
+                <p>@L["DeleteUnaffected"]</p>
+                <p>@string.Format(CultureInfo.CurrentCulture, L["DeleteTypeSlug"], deleting.Slug)</p>
+                <MudTextField @bind-Value="deleteConfirmation" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            </div>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Error"
+                   StartIcon="@Icons.Material.Outlined.Delete"
+                   Disabled="@(deleting is null || deleteInProgress || !string.Equals(deleteConfirmation?.Trim(), deleting.Slug, StringComparison.Ordinal))"
+                   OnClick="ConfirmDeleteAsync">@L["Delete"]</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="@(() => deleteVisible = false)">@L["Cancel"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private static readonly DialogOptions DialogOptions = new() { MaxWidth = MaxWidth.Small, FullWidth = true };
+
+    public sealed class ProjectRow
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string? NameEn { get; set; }
+        public string Slug { get; set; } = string.Empty;
+        public bool IsActive { get; set; } = true;
+        public int MemberCount { get; set; }
+        public int DocumentCount { get; set; }
+        public bool StorageConfigured { get; set; }
+        public bool PublishingEnabled { get; set; }
+        public bool SchemaImported { get; set; }
+        public IReadOnlyCollection<string> MemberIds { get; set; } = [];
+        public bool SlugEdited { get; set; }
+    }
+
+    private sealed record UserOption(string Id, string Display);
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+
+    private bool loaded;
+    private List<ProjectRow> rows = [];
+    private IReadOnlyList<UserOption> cataloguers = [];
+    private string? currentUserName;
+    private string? errorMessage;
+    private string? successMessage;
+
+    private bool editVisible;
+    private bool editIsNew;
+    private ProjectRow editModel = new();
+
+    private bool deactivateVisible;
+    private ProjectRow? deactivating;
+    private bool deleteVisible;
+    private ProjectRow? deleting;
+    private string? deleteConfirmation;
+    private bool deleteInProgress;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthenticationStateTask is not null)
+        {
+            currentUserName = (await AuthenticationStateTask).User.Identity?.Name;
+        }
+
+        await ReloadAsync();
+        loaded = true;
+    }
+
+    private string UserDisplay(string? userId) =>
+        cataloguers.FirstOrDefault(u => string.Equals(u.Id, userId, StringComparison.Ordinal))?.Display ?? userId ?? string.Empty;
+
+    private async Task ReloadAsync()
+    {
+        var users = await UserAdministrationService.ListAsync();
+        cataloguers =
+        [
+            .. users
+                .Where(u => string.Equals(u.Role, DocProRoles.Cataloguer, StringComparison.Ordinal))
+                .Select(u => new UserOption(u.Id, string.IsNullOrWhiteSpace(u.DisplayName) ? u.Email : $"{u.DisplayName} ({u.Email})")),
+        ];
+
+        var memberships = await ProjectAdministration.GetMembershipsByUserAsync();
+        var membersByProject = memberships
+            .SelectMany(m => m.Value.Select(projectId => (projectId, userId: m.Key)))
+            .ToLookup(x => x.projectId, x => x.userId);
+
+        rows =
+        [
+            .. (await ProjectAdministration.ListAsync()).Select(p => new ProjectRow
+            {
+                Id = p.Id,
+                Name = p.Name,
+                NameEn = p.NameEn,
+                Slug = p.Slug,
+                IsActive = p.IsActive,
+                MemberCount = p.MemberCount,
+                DocumentCount = p.DocumentCount,
+                StorageConfigured = p.StorageConfigured,
+                PublishingEnabled = p.PublishingEnabled,
+                SchemaImported = p.SchemaImported,
+                MemberIds = [.. membersByProject[p.Id]],
+                SlugEdited = true,
+            }),
+        ];
+    }
+
+    private void StartCreate()
+    {
+        editIsNew = true;
+        editModel = new ProjectRow();
+        editVisible = true;
+    }
+
+    private void StartEdit(ProjectRow row)
+    {
+        editIsNew = false;
+        editModel = new ProjectRow
+        {
+            Id = row.Id,
+            Name = row.Name,
+            NameEn = row.NameEn,
+            Slug = row.Slug,
+            IsActive = row.IsActive,
+            MemberIds = [.. row.MemberIds],
+            SlugEdited = true,
+        };
+        editVisible = true;
+    }
+
+    private void OnNameChanged(string value)
+    {
+        editModel.Name = value;
+        if (editIsNew && !editModel.SlugEdited)
+        {
+            editModel.Slug = ProjectSlug.Suggest(value);
+        }
+    }
+
+    private async Task SaveEditAsync()
+    {
+        errorMessage = null;
+        successMessage = null;
+
+        var result = editIsNew
+            ? await ProjectAdministration.CreateAsync(editModel.Name, editModel.NameEn, editModel.Slug.Trim(), currentUserName)
+            : await ProjectAdministration.RenameAsync(editModel.Id, editModel.Name, editModel.NameEn);
+
+        if (!result.Succeeded)
+        {
+            errorMessage = L[result.Error.ToString()];
+            return;
+        }
+
+        await ProjectAdministration.SetMembersAsync(result.ProjectId!.Value, [.. editModel.MemberIds]);
+        editVisible = false;
+
+        if (editIsNew)
+        {
+            NavigationManager.NavigateTo($"/p/{editModel.Slug.Trim()}/admin/storage");
+            return;
+        }
+
+        successMessage = L["SavedMessage"];
+        await ReloadAsync();
+    }
+
+    private void StartDeactivate(ProjectRow row)
+    {
+        deactivating = row;
+        deactivateVisible = true;
+    }
+
+    private async Task ConfirmDeactivateAsync()
+    {
+        deactivateVisible = false;
+        if (deactivating is not null)
+        {
+            await SetActiveAsync(deactivating, false);
+        }
+    }
+
+    private async Task SetActiveAsync(ProjectRow row, bool isActive)
+    {
+        errorMessage = null;
+        successMessage = null;
+
+        var result = await ProjectAdministration.SetActiveAsync(row.Id, isActive);
+        if (!result.Succeeded)
+        {
+            errorMessage = L[result.Error.ToString()];
+            return;
+        }
+
+        successMessage = isActive ? L["ActivatedMessage"] : L["DeactivatedMessage"];
+        await ReloadAsync();
+    }
+
+    private void StartDelete(ProjectRow row)
+    {
+        deleting = row;
+        deleteConfirmation = null;
+        deleteInProgress = false;
+        deleteVisible = true;
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        if (deleting is null || deleteInProgress || !string.Equals(deleteConfirmation?.Trim(), deleting.Slug, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        deleteInProgress = true;
+        errorMessage = null;
+        successMessage = null;
+
+        var result = await ProjectAdministration.DeleteAsync(deleting.Id);
+        deleteInProgress = false;
+        deleteVisible = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = L[result.Error.ToString()];
+            return;
+        }
+
+        successMessage = L["DeletedMessage"];
+        await ReloadAsync();
+    }
+}

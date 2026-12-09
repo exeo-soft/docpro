@@ -1,0 +1,19 @@
+﻿@inherits LayoutComponentBase
+@layout DocPro.Web.Components.Layout.MainLayout
+@inject IStringLocalizer<ManageLayout> L
+
+@* Styled like PageHeader, which isn't used here because it would set the tab title over each Manage page's own. *@
+<div class="manage-layout">
+    <header class="manage-header">
+        <h1>@L["Heading"]</h1>
+        <p class="manage-subheading">@L["SubHeading"]</p>
+    </header>
+    <div class="row">
+        <div class="col-lg-3">
+            <ManageNavMenu />
+        </div>
+        <div class="col-lg-9">
+            @Body
+        </div>
+    </div>
+</div>

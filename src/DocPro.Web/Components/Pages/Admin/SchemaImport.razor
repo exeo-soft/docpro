@@ -1,0 +1,388 @@
+@page "/p/{Slug}/admin/publishing/schema"
+@inherits ProjectPageBase
+@attribute [Authorize(Roles = DocProRoles.Administrator)]
+@rendermode DocProRenderModes.InteractiveServerNoPrerender
+@using DocPro.Data.Publishing
+@inject IPublishingSchemaImportService SchemaImportService
+@inject IStringLocalizer<SchemaImport> L
+
+<MudPageProviders />
+
+<PageHeader Title="@L["Title"]" Description="@L["Intro"]" />
+<p><a href="@($"{ProjectBase}/admin/publishing")">@L["BackToSettings"]</a></p>
+
+@if (loadError is not null)
+{
+    <div class="admin-alert admin-alert-error">@loadError</div>
+}
+else if (catalog is null)
+{
+    <p>@L["Loading"]</p>
+}
+else
+{
+    <h2>@L["ItemSetsHeading"]</h2>
+    <p class="schema-hint">@L["ItemSetsHint"]</p>
+    @if (catalog.ItemSets.Count == 0)
+    {
+        <p>@L["NothingOffered"]</p>
+    }
+    <ul class="schema-list">
+        @foreach (var itemSet in catalog.ItemSets)
+        {
+            <li>
+                <MudCheckBox T="bool"
+                             Value="itemSetIds.Contains(itemSet.ExternalId)"
+                             ValueChanged="@((bool on) => Toggle(itemSetIds, itemSet.ExternalId, on))"
+                             Color="Color.Primary"
+                             Dense="true">
+                    @itemSet.Name
+                </MudCheckBox>
+                @StateBadge(itemSet.State)
+            </li>
+        }
+    </ul>
+
+    <h2>@L["TemplatesHeading"]</h2>
+    <p class="schema-hint">@L["TemplatesHint"]</p>
+    @if (catalog.Templates.Count == 0)
+    {
+        <p>@L["NothingOffered"]</p>
+    }
+    @foreach (var template in catalog.Templates)
+    {
+        @TemplateSection(template)
+    }
+
+    <h2>@L["VocabulariesHeading"]</h2>
+    <p class="schema-hint">@L["VocabulariesHint"]</p>
+    @if (catalog.Vocabularies.Count == 0)
+    {
+        <p>@L["NothingOffered"]</p>
+    }
+    <ul class="schema-list">
+        @foreach (var vocabulary in catalog.Vocabularies)
+        {
+            var locked = lockedVocabularyIds.Contains(vocabulary.ExternalId);
+            <li>
+                <MudCheckBox T="bool"
+                             Value="locked || vocabularyIds.Contains(vocabulary.ExternalId)"
+                             Disabled="locked"
+                             ValueChanged="@((bool on) => Toggle(vocabularyIds, vocabulary.ExternalId, on))"
+                             Color="Color.Primary"
+                             Dense="true">
+                    @vocabulary.Name
+                </MudCheckBox>
+                <span class="schema-meta">@L["TermCount", vocabulary.TermCount]</span>
+                @StateBadge(vocabulary.State)
+                @if (locked)
+                {
+                    <span class="schema-badge">@L["UsedByCheckedField"]</span>
+                }
+            </li>
+        }
+    </ul>
+
+    <div class="publishing-actions">
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Public" OnClick="PreviewAsync" Disabled="busy">@L["PreviewButton"]</MudButton>
+        @if (report is { Success: true, HasChanges: true } && !applied)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Download" OnClick="ApplyAsync" Disabled="busy">@L["ApplyButton"]</MudButton>
+        }
+    </div>
+
+    @if (report is not null)
+    {
+        @Report(report)
+    }
+}
+
+@code {
+    private SchemaImportCatalog? catalog;
+    private string? loadError;
+    private SchemaImportReport? report;
+    private bool applied;
+    private bool busy;
+
+    private HashSet<string> itemSetIds = new(StringComparer.Ordinal);
+    private HashSet<string> vocabularyIds = new(StringComparer.Ordinal);
+    private Dictionary<string, HashSet<string>> templateTerms = new(StringComparer.Ordinal);
+    private HashSet<string> lockedVocabularyIds = new(StringComparer.Ordinal);
+    private readonly HashSet<string> expandedTemplates = new(StringComparer.Ordinal);
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        var result = await SchemaImportService.LoadAsync();
+        if (!result.Success || result.Catalog is null)
+        {
+            loadError = result.ErrorMessage;
+            return;
+        }
+
+        catalog = result.Catalog;
+        var defaults = catalog.DefaultSelection;
+        itemSetIds = defaults.ItemSetIds.ToHashSet(StringComparer.Ordinal);
+        vocabularyIds = defaults.VocabularyIds.ToHashSet(StringComparer.Ordinal);
+        templateTerms = defaults.TemplateTerms.ToDictionary(pair => pair.Key, pair => pair.Value.ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
+        SelectionChanged();
+    }
+
+    private void Toggle(HashSet<string> set, string id, bool on)
+    {
+        if (on)
+            set.Add(id);
+        else
+            set.Remove(id);
+        SelectionChanged();
+    }
+
+    private void ToggleTemplate(SchemaImportTemplateChoice template, bool on)
+    {
+        if (!on)
+            templateTerms.Remove(template.ExternalId);
+        else if (!templateTerms.ContainsKey(template.ExternalId))
+            templateTerms[template.ExternalId] = template.Fields.Where(field => field.IsRequired).Select(field => field.Term).ToHashSet(StringComparer.Ordinal);
+        SelectionChanged();
+    }
+
+    private void ToggleField(SchemaImportTemplateChoice template, SchemaImportFieldChoice field, bool on)
+    {
+        if (!templateTerms.TryGetValue(template.ExternalId, out var terms))
+        {
+            ToggleTemplate(template, on: true);
+            terms = templateTerms[template.ExternalId];
+        }
+
+        Toggle(terms, field.Term, on);
+    }
+
+    private void SetAllOptional(SchemaImportTemplateChoice template, bool on)
+    {
+        ToggleTemplate(template, on: true);
+        var terms = templateTerms[template.ExternalId];
+        foreach (var field in template.Fields.Where(field => !field.IsRequired))
+        {
+            if (on)
+                terms.Add(field.Term);
+            else
+                terms.Remove(field.Term);
+        }
+
+        SelectionChanged();
+    }
+
+    private void ToggleExpanded(string templateId)
+    {
+        if (!expandedTemplates.Remove(templateId))
+            expandedTemplates.Add(templateId);
+    }
+
+    private void SelectionChanged()
+    {
+        report = null;
+        applied = false;
+        lockedVocabularyIds = catalog is null ? [] : catalog.Templates
+            .Where(template => templateTerms.ContainsKey(template.ExternalId))
+            .SelectMany(template => template.Fields.Where(field => IsFieldChecked(template, field)))
+            .SelectMany(field => field.ReferencedVocabularyIds)
+            .ToHashSet(StringComparer.Ordinal);
+    }
+
+    private bool IsFieldChecked(SchemaImportTemplateChoice template, SchemaImportFieldChoice field) =>
+        templateTerms.TryGetValue(template.ExternalId, out var terms) && (field.IsRequired || terms.Contains(field.Term));
+
+    private SchemaImportSelection CurrentSelection() => new(
+        itemSetIds.ToHashSet(StringComparer.Ordinal),
+        vocabularyIds.ToHashSet(StringComparer.Ordinal),
+        templateTerms.ToDictionary(pair => pair.Key, IReadOnlySet<string> (pair) => pair.Value.ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal));
+
+    private async Task PreviewAsync()
+    {
+        busy = true;
+        applied = false;
+        report = null;
+        try
+        {
+            report = await SchemaImportService.PreviewAsync(CurrentSelection());
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task ApplyAsync()
+    {
+        busy = true;
+        try
+        {
+            var result = await SchemaImportService.ApplyAsync(CurrentSelection());
+            if (result.Success)
+            {
+                await LoadAsync();
+            }
+
+            report = result;
+            applied = result.Success;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private RenderFragment StateBadge(SchemaImportChoiceState state) => __builder =>
+    {
+        if (state == SchemaImportChoiceState.New)
+        {
+            <span class="schema-badge schema-badge-new">@L["StateNew"]</span>
+        }
+        else if (state == SchemaImportChoiceState.Retired)
+        {
+            <span class="schema-badge schema-badge-retired">@L["StateRetired"]</span>
+        }
+    };
+
+    private RenderFragment TemplateSection(SchemaImportTemplateChoice template) => __builder =>
+    {
+        var isChecked = templateTerms.ContainsKey(template.ExternalId);
+        var expanded = expandedTemplates.Contains(template.ExternalId);
+        var required = template.Fields.Where(field => field.IsRequired).ToList();
+        var optional = template.Fields.Where(field => !field.IsRequired).ToList();
+        var checkedCount = template.Fields.Count(field => IsFieldChecked(template, field));
+
+        <div class="schema-template">
+            <div class="schema-template-header">
+                <MudCheckBox T="bool" Value="isChecked" ValueChanged="@((bool on) => ToggleTemplate(template, on))" Color="Color.Primary" Dense="true">
+                    <strong>@template.Label</strong>
+                </MudCheckBox>
+                @StateBadge(template.State)
+                <span class="schema-meta">@L["FieldsChecked", checkedCount, template.Fields.Count]</span>
+                <button type="button" class="schema-link" @onclick="@(() => ToggleExpanded(template.ExternalId))">
+                    @(expanded ? L["HideFields"] : L["ShowFields"])
+                </button>
+            </div>
+            @if (expanded)
+            {
+                <h3>@L["RequiredHeading"]</h3>
+                @if (required.Count == 0)
+                {
+                    <p class="schema-hint">@L["NoRequiredFields"]</p>
+                }
+                <ul class="schema-list">
+                    @foreach (var field in required)
+                    {
+                        @FieldRow(template, field)
+                    }
+                </ul>
+
+                <h3>
+                    @L["OptionalHeading"]
+                    @if (optional.Count > 0)
+                    {
+                        <button type="button" class="schema-link" @onclick="@(() => SetAllOptional(template, on: true))">@L["CheckAll"]</button>
+                        <button type="button" class="schema-link" @onclick="@(() => SetAllOptional(template, on: false))">@L["CheckNone"]</button>
+                    }
+                </h3>
+                <ul class="schema-list">
+                    @foreach (var field in optional)
+                    {
+                        @FieldRow(template, field)
+                    }
+                </ul>
+            }
+        </div>
+    };
+
+    private RenderFragment FieldRow(SchemaImportTemplateChoice template, SchemaImportFieldChoice field) => __builder =>
+    {
+        var vocabulary = field.VocabularyExternalId is null ? null : catalog!.Vocabularies.FirstOrDefault(v => string.Equals(v.ExternalId, field.VocabularyExternalId, StringComparison.Ordinal));
+
+        <li>
+            <MudCheckBox T="bool"
+                         Value="IsFieldChecked(template, field)"
+                         Disabled="field.IsRequired"
+                         ValueChanged="@((bool on) => ToggleField(template, field, on))"
+                         Color="Color.Primary"
+                         Dense="true">
+                @field.Label
+            </MudCheckBox>
+            <code class="schema-term">@field.Term</code>
+            <span class="schema-badge @(field.IsDublinCore ? "schema-badge-dc" : "schema-badge-custom")">
+                @(field.IsDublinCore ? L["DublinCore"] : L["CustomVocabulary", field.Prefix])
+            </span>
+            <span class="schema-meta">@field.FieldType@(vocabulary is null ? null : $" · {vocabulary.Name}")</span>
+            @StateBadge(field.State)
+        </li>
+    };
+
+    private RenderFragment Report(SchemaImportReport result) => __builder =>
+    {
+        if (!result.Success)
+        {
+            <div class="admin-alert admin-alert-error">@result.ErrorMessage</div>
+            return;
+        }
+
+        <div class="schema-report">
+            @if (applied)
+            {
+                <div class="admin-alert admin-alert-success">@L["Applied"]</div>
+            }
+            @if (!result.HasChanges)
+            {
+                <p>@L["NoChanges"]</p>
+            }
+            @Changes(L["ItemSetsHeading"], result.Categories)
+            @Changes(L["VocabulariesHeading"], result.Vocabularies)
+            @Changes(L["DocumentTypesHeading"], result.DocumentTypes)
+            @if (result.TemplateVersionsCreated.Count > 0)
+            {
+                <p>@L["FormVersions", string.Join(", ", result.TemplateVersionsCreated)]</p>
+                <p>@L["FieldsAndMappings", result.FieldsImported, result.MappingsWritten]</p>
+            }
+            @if (result.LocalSchemaDocuments > 0)
+            {
+                <div class="admin-alert admin-alert-error">@L["LocalDocuments", result.LocalSchemaDocuments, result.LocalSchemaDocumentsAlreadyPublished]</div>
+            }
+            @if (result.Warnings.Count > 0)
+            {
+                <div class="admin-alert admin-alert-error">
+                    <strong>@L["WarningsHeading"]</strong>
+                    <ul>
+                        @foreach (var warning in result.Warnings)
+                        {
+                            <li>@warning</li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    };
+
+    private RenderFragment Changes(string heading, SchemaImportChanges changes) => __builder =>
+    {
+        if (!changes.HasChanges)
+        {
+            return;
+        }
+
+        <h3>@heading</h3>
+        <ul>
+            @if (changes.Added.Count > 0)
+            {
+                <li>@L["Added", string.Join(", ", changes.Added)]</li>
+            }
+            @if (changes.Updated.Count > 0)
+            {
+                <li>@L["Updated", string.Join(", ", changes.Updated)]</li>
+            }
+            @if (changes.Retired.Count > 0)
+            {
+                <li>@L["Retired", string.Join(", ", changes.Retired)]</li>
+            }
+        </ul>
+    };
+}
